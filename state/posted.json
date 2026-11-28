@@ -438,11 +438,25 @@
       "instagram_media_id": "18123862223517667",
       "instagram_url": "https://www.instagram.com/reel/DgSFssWBr7h/",
       "dry_run": false
+    },
+    {
+      "timestamp_utc": "2026-11-28T21:23:42.457951+00:00",
+      "slot": "B",
+      "format": "marble_league",
+      "seed": "20261128-B",
+      "winner": "🇩🇪 Germany",
+      "duration_sec": 26.0,
+      "file_size_mb": 3.858,
+      "youtube_title": "Wait For The Final Bounce! 😱 🇮🇳 Marble Race S1·R21",
+      "youtube_video_id": "PRLZjZvHkVM",
+      "youtube_url": "https://www.youtube.com/shorts/PRLZjZvHkVM",
+      "instagram_media_id": "18165880900500686",
+      "instagram_url": "https://www.instagram.com/reel/DgTNh4aKNzh/",
+      "dry_run": false
     }
   ],
   "retry_queue": [],
   "recent_title_patterns": [
-    "pattern_vs",
     "pattern_escape",
     "pattern_vs",
     "pattern_escape",
@@ -461,7 +475,8 @@
     "pattern_nobody",
     "pattern_year_lock",
     "pattern_pick",
-    "pattern_bucket_pick"
+    "pattern_bucket_pick",
+    "pattern_lastsec"
   ],
   "used_seeds": [
     "20261114-B",
@@ -493,7 +508,8 @@
     "20261126-B",
     "20261127-A",
     "20261127-B",
-    "20261128-A"
+    "20261128-A",
+    "20261128-B"
   ],
   "used_quiz_items": [
     "flag_TR",
@@ -503,7 +519,7 @@
   ],
   "youtube_quota": {
     "date": "2026-11-28",
-    "units_used": 3400,
+    "units_used": 5100,
     "daily_limit": 10000
   },
   "playlist_ids": {
