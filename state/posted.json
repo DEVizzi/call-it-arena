@@ -468,11 +468,25 @@
       "instagram_media_id": "18014389008157760",
       "instagram_url": "https://www.instagram.com/reel/DgUrOQ_h-is/",
       "dry_run": false
+    },
+    {
+      "timestamp_utc": "2026-11-29T21:30:00.226940+00:00",
+      "slot": "B",
+      "format": "marble_league",
+      "seed": "20261129-B",
+      "winner": "🇩🇪 Germany",
+      "duration_sec": 26.0,
+      "file_size_mb": 2.12,
+      "youtube_title": "Who Wins: India 🇮🇳 vs USA 🇺🇸? Marble Race S1·R22",
+      "youtube_video_id": "tlEG_gbOWG8",
+      "youtube_url": "https://www.youtube.com/shorts/tlEG_gbOWG8",
+      "instagram_media_id": "18118311434331578",
+      "instagram_url": "https://www.instagram.com/reel/DgVzCs3zHpH/",
+      "dry_run": false
     }
   ],
   "retry_queue": [],
   "recent_title_patterns": [
-    "pattern_vs",
     "pattern_escape",
     "pattern_vs",
     "pattern_pick",
@@ -491,7 +505,8 @@
     "pattern_pick",
     "pattern_bucket_pick",
     "pattern_lastsec",
-    "pattern_derby_which"
+    "pattern_derby_which",
+    "pattern_vs"
   ],
   "used_seeds": [
     "20261114-B",
@@ -525,7 +540,8 @@
     "20261127-B",
     "20261128-A",
     "20261128-B",
-    "20261129-A"
+    "20261129-A",
+    "20261129-B"
   ],
   "used_quiz_items": [
     "flag_TR",
@@ -535,7 +551,7 @@
   ],
   "youtube_quota": {
     "date": "2026-11-29",
-    "units_used": 1700,
+    "units_used": 3400,
     "daily_limit": 10000
   },
   "playlist_ids": {
@@ -583,6 +599,42 @@
           "views": 30.0,
           "likes": 2.0,
           "comments": 1.0
+        }
+      }
+    },
+    {
+      "date": "2026-11-29",
+      "channel_avg_views": 295.37,
+      "format_averages": {
+        "guess_the_year": {
+          "posts": 2,
+          "views": 194.5,
+          "likes": 3.0,
+          "comments": 3.0
+        },
+        "marble_league": {
+          "posts": 7,
+          "views": 452.85714285714283,
+          "likes": 4.571428571428571,
+          "comments": 2.142857142857143
+        },
+        "bucket_drop": {
+          "posts": 2,
+          "views": 281.0,
+          "likes": 3.0,
+          "comments": 2.0
+        },
+        "downhill_derby": {
+          "posts": 2,
+          "views": 223.5,
+          "likes": 0.5,
+          "comments": 2.0
+        },
+        "tower_quake": {
+          "posts": 1,
+          "views": 325.0,
+          "likes": 2.0,
+          "comments": 2.0
         }
       }
     }
