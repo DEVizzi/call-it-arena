@@ -483,11 +483,88 @@
       "instagram_media_id": "18118311434331578",
       "instagram_url": "https://www.instagram.com/reel/DgVzCs3zHpH/",
       "dry_run": false
+    },
+    {
+      "timestamp_utc": "2026-11-30T12:23:19.320055+00:00",
+      "slot": "A",
+      "format": "sorting_race",
+      "seed": "20261130-A",
+      "winner": "QuickSort (246 ops)",
+      "duration_sec": 22.0,
+      "file_size_mb": 1.062,
+      "youtube_title": "Can QuickSort Beat MergeSort? 💻 Sorting Race",
+      "youtube_video_id": "-VroMtda_Lg",
+      "youtube_url": "https://www.youtube.com/shorts/-VroMtda_Lg",
+      "instagram_media_id": "",
+      "instagram_url": "",
+      "dry_run": false
     }
   ],
-  "retry_queue": [],
+  "retry_queue": [
+    {
+      "platform": "instagram",
+      "format": "sorting_race",
+      "seed": "20261130-A",
+      "seo_package": {
+        "pattern_id": "pattern_algo_win",
+        "youtube": {
+          "title": "Can QuickSort Beat MergeSort? 💻 Sorting Race",
+          "description": "Call it before the reveal! 👇 Every bounce is 100% physics-driven.\nLock your pick before the 3-2-1 countdown hits zero!\n\n💬 Did you pick QuickSort over MergeSort? 💻 Which two sorting algorithms should battle next? 👇\n\n🎲 Race seed: 20261130-A\n🏆 Season Standings & Playlist: https://www.youtube.com/@callitarena/playlists\n\n#shorts #sortingalgorithms #coding",
+          "tags": [
+            "sorting algorithms",
+            "sorting race",
+            "quicksort vs mergesort",
+            "algorithm visualization",
+            "computer science",
+            "satisfying audio",
+            "coding shorts",
+            "heapsort",
+            "radix sort",
+            "data structures",
+            "call it arena",
+            "tech trivia"
+          ],
+          "categoryId": "24",
+          "selfDeclaredMadeForKids": false,
+          "containsSyntheticMedia": false,
+          "localizations": {
+            "hi": {
+              "title": "रिवील से पहले सही जवाब बताएं! 🎯 Call It Arena Sorting Race",
+              "description": "काउंटडाउन खत्म होने से पहले अपना जवाब लॉक करें! 👇\nRace seed: 20261130-A\n#shorts #quiz #callitarena"
+            },
+            "pt": {
+              "title": "Acerte Antes da Revelação! 🎯 Desafio Call It Arena",
+              "description": "Comente sua resposta antes do fim da contagem! 👇\nRace seed: 20261130-A\n#shorts #quiz #callitarena"
+            },
+            "es": {
+              "title": "¡Adivina Antes de la Revelación! 🎯 Call It Arena",
+              "description": "¡Comenta tu respuesta antes de que termine la cuenta regresiva! 👇\nRace seed: 20261130-A\n#shorts #quiz #callitarena"
+            },
+            "id": {
+              "title": "Tebak Sebelum Reveal! 🎯 Tantangan Call It Arena",
+              "description": "Kunci jawabanmu di komentar sebelum hitungan mundur habis! 👇\nRace seed: 20261130-A\n#shorts #quiz #callitarena"
+            }
+          }
+        },
+        "instagram": {
+          "caption": "Call it before the reveal. 👇 Can you lock in the winner before the 3-2-1 countdown?\n\nDid you pick QuickSort over MergeSort? 💻 Which two sorting algorithms should battle next? 👇\nSeed: 20261130-A • Follow @callitarena for 2x daily arena battles!\n\n#programmerhumor #callitarena #techreels #sortingalgorithms #codingreels",
+          "share_to_feed": true,
+          "thumb_offset_ms": 16500,
+          "hashtags": [
+            "#programmerhumor",
+            "#callitarena",
+            "#techreels",
+            "#sortingalgorithms",
+            "#codingreels"
+          ]
+        },
+        "first_comment": "Did you pick QuickSort over MergeSort? 💻 Which two sorting algorithms should battle next? 👇"
+      },
+      "attempts": 1,
+      "last_error": "Failed to initialize IG Reels container: {'error': {'message': 'Error validating access token: The session has been invalidated because the user changed their password or Facebook has changed the session for security reasons.', 'code': 190, 'type': 'OAuthException', 'error_subcode': 460, 'fbtrace_id': 'Am1ivV92X5i66RyS1kNAYPa'}}"
+    }
+  ],
   "recent_title_patterns": [
-    "pattern_escape",
     "pattern_vs",
     "pattern_pick",
     "pattern_can_in",
@@ -506,7 +583,8 @@
     "pattern_bucket_pick",
     "pattern_lastsec",
     "pattern_derby_which",
-    "pattern_vs"
+    "pattern_vs",
+    "pattern_algo_win"
   ],
   "used_seeds": [
     "20261114-B",
@@ -541,7 +619,8 @@
     "20261128-A",
     "20261128-B",
     "20261129-A",
-    "20261129-B"
+    "20261129-B",
+    "20261130-A"
   ],
   "used_quiz_items": [
     "flag_TR",
@@ -550,8 +629,8 @@
     "year_1989"
   ],
   "youtube_quota": {
-    "date": "2026-11-29",
-    "units_used": 3400,
+    "date": "2026-11-30",
+    "units_used": 1700,
     "daily_limit": 10000
   },
   "playlist_ids": {
