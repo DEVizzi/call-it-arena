@@ -1,6 +1,6 @@
 {
   "season": 1,
-  "race_number": 23,
+  "race_number": 24,
   "max_races_per_season": 28,
   "stage": "Knockout Stage",
   "countries": {
@@ -11,17 +11,17 @@
       "points": 46,
       "wins": 4,
       "podiums": 5,
-      "eliminated": false,
-      "eliminated_in": null,
+      "eliminated": true,
+      "eliminated_in": 24,
       "league_points": 40
     },
     "US": {
       "code": "US",
       "name": "USA",
       "emoji": "🇺🇸",
-      "points": 58,
+      "points": 63,
       "wins": 1,
-      "podiums": 6,
+      "podiums": 7,
       "eliminated": false,
       "eliminated_in": null,
       "league_points": 36
@@ -30,7 +30,7 @@
       "code": "BR",
       "name": "Brazil",
       "emoji": "🇧🇷",
-      "points": 70,
+      "points": 73,
       "wins": 3,
       "podiums": 8,
       "eliminated": false,
@@ -41,9 +41,9 @@
       "code": "ID",
       "name": "Indonesia",
       "emoji": "🇮🇩",
-      "points": 48,
-      "wins": 2,
-      "podiums": 6,
+      "points": 58,
+      "wins": 3,
+      "podiums": 7,
       "eliminated": false,
       "eliminated_in": null,
       "league_points": 31
@@ -52,7 +52,7 @@
       "code": "PH",
       "name": "Philippines",
       "emoji": "🇵🇭",
-      "points": 50,
+      "points": 51,
       "wins": 1,
       "podiums": 7,
       "eliminated": false,
@@ -118,9 +118,9 @@
       "code": "DE",
       "name": "Germany",
       "emoji": "🇩🇪",
-      "points": 78,
+      "points": 85,
       "wins": 5,
-      "podiums": 8,
+      "podiums": 9,
       "eliminated": false,
       "eliminated_in": null,
       "league_points": 26
@@ -1410,6 +1410,87 @@
         "US": 58,
         "PH": 50,
         "ID": 48,
+        "IN": 46,
+        "TR": 44,
+        "GB": 32,
+        "NG": 27,
+        "EG": 27,
+        "CA": 16,
+        "JP": 14,
+        "MX": 13,
+        "VN": 10,
+        "PK": 1
+      },
+      "wildcard": {
+        "code": "IN",
+        "user": "@toontoon_castle"
+      }
+    },
+    {
+      "season": 1,
+      "race": 24,
+      "seed": "20261202-B",
+      "variant": "plinko_drop",
+      "winner": "ID",
+      "podium": [
+        "ID",
+        "DE",
+        "US"
+      ],
+      "eliminated": "IN",
+      "finish_order": [
+        "ID",
+        "DE",
+        "US",
+        "BR",
+        "PH",
+        "BD",
+        "IN"
+      ],
+      "points_multiplier": 1,
+      "stage": "Knockout Stage",
+      "phase": "elimination",
+      "rules_version": "v2_cumulative",
+      "points_by_team": {
+        "ID": 10,
+        "DE": 7,
+        "US": 5,
+        "BR": 3,
+        "PH": 1,
+        "BD": 0,
+        "IN": 0
+      },
+      "eliminated_all": [
+        "IN"
+      ],
+      "tiebreak_used": null,
+      "elimination_margin": 5,
+      "host_override": false,
+      "race_codes": [
+        "IN",
+        "US",
+        "BR",
+        "ID",
+        "PH",
+        "BD",
+        "DE"
+      ],
+      "marble_radius": 30,
+      "intensity": 1.0,
+      "finish_times": {
+        "ID": 8.1,
+        "DE": 8.133,
+        "US": 8.467,
+        "BR": 9.733,
+        "PH": 9.867
+      },
+      "points_after": {
+        "DE": 85,
+        "BR": 73,
+        "BD": 64,
+        "US": 63,
+        "ID": 58,
+        "PH": 51,
         "IN": 46,
         "TR": 44,
         "GB": 32,

@@ -528,6 +528,21 @@
       "instagram_media_id": "",
       "instagram_url": "",
       "dry_run": false
+    },
+    {
+      "timestamp_utc": "2026-12-02T12:01:34.327249+00:00",
+      "slot": "B",
+      "format": "marble_league",
+      "seed": "20261202-B",
+      "winner": "🇮🇩 Indonesia",
+      "duration_sec": 26.0,
+      "file_size_mb": 1.711,
+      "youtube_title": "Wait For The Final Bounce! 😱 🇮🇳 Marble Race S1·R24",
+      "youtube_video_id": "ic4G-IrYP8Q",
+      "youtube_url": "https://www.youtube.com/shorts/ic4G-IrYP8Q",
+      "instagram_media_id": "",
+      "instagram_url": "",
+      "dry_run": false
     }
   ],
   "retry_queue": [
@@ -590,12 +605,73 @@
         },
         "first_comment": "Car D (Buggy) took it! 🏁 Which car design do you back in the next derby? 👇"
       },
+      "attempts": 2,
+      "last_error": "Failed to initialize IG Reels container: {'error': {'message': 'Error validating access token: The session has been invalidated because the user changed their password or Facebook has changed the session for security reasons.', 'code': 190, 'type': 'OAuthException', 'error_subcode': 460, 'fbtrace_id': 'ANlk-SOfwEG7mpxLVMO9BJg'}}"
+    },
+    {
+      "platform": "instagram",
+      "format": "marble_league",
+      "seed": "20261202-B",
+      "seo_package": {
+        "pattern_id": "pattern_lastsec",
+        "youtube": {
+          "title": "Wait For The Final Bounce! 😱 🇮🇳 Marble Race S1·R24",
+          "description": "Call it before the reveal! 👇 Every bounce is 100% physics-driven.\nLock your pick before the 3-2-1 countdown hits zero!\n\n📜 Points never reset. After every game from here on, the team with the lowest total points across the whole tournament is eliminated.\n\n💬 Who wins Race 25 tomorrow? 🇮🇳 India or 🇩🇪 Germany? Comment your country for the Wildcard spot! 👇\n\n🎲 Race seed: 20261202-B\n🏆 Season Standings & Playlist: https://www.youtube.com/@callitarena/playlists\n\n#shorts #marblerace #countryballs",
+          "tags": [
+            "marble race",
+            "country marble race",
+            "marble league",
+            "countryballs",
+            "physics simulation",
+            "satisfying",
+            "elimination race",
+            "call it arena",
+            "india marble race",
+            "usa vs india",
+            "algodoo style",
+            "pymunk physics"
+          ],
+          "categoryId": "24",
+          "selfDeclaredMadeForKids": false,
+          "containsSyntheticMedia": false,
+          "localizations": {
+            "hi": {
+              "title": "कौन सा देश सबसे पहले फिनिश करेगा? 🇮🇳 मार्बल रेस S1·R24",
+              "description": "रिजल्ट से पहले अपना विजेता कमेंट करें! 👇\nक्या आपका देश इस राउंड में जीत पाएगा?\nRace seed: 20261202-B\n#shorts #marblerace #countryballs"
+            },
+            "pt": {
+              "title": "Qual País Chega Primeiro? 🇧🇷 Corrida de Bolinhas S1·R24",
+              "description": "Comente seu palpite antes da revelação! 👇\nSerá que o Brasil vence esta rodada?\nRace seed: 20261202-B\n#shorts #marblerace #countryballs"
+            },
+            "es": {
+              "title": "¿Qué País Llega Primero? 🇲🇽 Carrera de Canicas S1·R24",
+              "description": "¡Deja tu predicción antes del final! 👇\n¿Podrá tu país clasificar hoy?\nRace seed: 20261202-B\n#shorts #marblerace #countryballs"
+            },
+            "id": {
+              "title": "Negara Mana Finis Duluan? 🇮🇩 Balap Kelereng S1·R24",
+              "description": "Tulis tebakanmu di kolom komentar sebelum reveal! 👇\nBisakah Indonesia menang di babak ini?\nRace seed: 20261202-B\n#shorts #marblerace #countryballs"
+            }
+          }
+        },
+        "instagram": {
+          "caption": "Call it before the reveal. 👇 Can you lock in the winner before the 3-2-1 countdown?\n\nWho wins Race 25 tomorrow? 🇮🇳 India or 🇩🇪 Germany? Comment your country for the Wildcard spot! 👇\nSeed: 20261202-B • Follow @callitarena for 2x daily arena battles!\n\n#marblerun #callitarena #eliminationgame #marblerace #countryballs",
+          "share_to_feed": true,
+          "thumb_offset_ms": 18000,
+          "hashtags": [
+            "#marblerun",
+            "#callitarena",
+            "#eliminationgame",
+            "#marblerace",
+            "#countryballs"
+          ]
+        },
+        "first_comment": "Who wins Race 25 tomorrow? 🇮🇳 India or 🇩🇪 Germany? Comment your country for the Wildcard spot! 👇"
+      },
       "attempts": 1,
-      "last_error": "Failed to initialize IG Reels container: {'error': {'message': 'Error validating access token: The session has been invalidated because the user changed their password or Facebook has changed the session for security reasons.', 'code': 190, 'type': 'OAuthException', 'error_subcode': 460, 'fbtrace_id': 'AdW1i8DhmnNKCGdcUu74J7V'}}"
+      "last_error": "Failed to initialize IG Reels container: {'error': {'message': 'Error validating access token: The session has been invalidated because the user changed their password or Facebook has changed the session for security reasons.', 'code': 190, 'type': 'OAuthException', 'error_subcode': 460, 'fbtrace_id': 'ApRD9EAdgZV7rvsmjubZeiF'}}"
     }
   ],
   "recent_title_patterns": [
-    "pattern_can_in",
     "pattern_lastsec",
     "pattern_escape",
     "pattern_year_lock",
@@ -614,7 +690,8 @@
     "pattern_vs",
     "pattern_algo_win",
     "pattern_nobody",
-    "pattern_derby_guess"
+    "pattern_derby_guess",
+    "pattern_lastsec"
   ],
   "used_seeds": [
     "20261114-B",
@@ -652,7 +729,8 @@
     "20261129-B",
     "20261130-A",
     "20261201-B",
-    "20261201-A"
+    "20261201-A",
+    "20261202-B"
   ],
   "used_quiz_items": [
     "flag_TR",
@@ -661,8 +739,8 @@
     "year_1989"
   ],
   "youtube_quota": {
-    "date": "2026-12-01",
-    "units_used": 3400,
+    "date": "2026-12-02",
+    "units_used": 1700,
     "daily_limit": 10000
   },
   "playlist_ids": {
