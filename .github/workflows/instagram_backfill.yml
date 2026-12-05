@@ -1,0 +1,111 @@
+name: Instagram Backfill (YouTube-only Marble Races)
+
+on:
+  schedule:
+    # 5:00 AM IST (Dec 6) = 23:30 UTC (Dec 5) -> S1 R24 (20261202-B)
+    - cron: "30 23 * * *"
+    # 10:00 AM IST (Dec 6) = 04:30 UTC (Dec 6) -> S1 R25 (20261203-B)
+    - cron: "30 4 * * *"
+    # 2:30 PM IST (Dec 6) = 09:00 UTC (Dec 6) -> S1 R26 (20261204-B)
+    - cron: "0 9 * * *"
+
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: "Post seed to backfill to Instagram (e.g. 20261201-B)"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: call-it-arena-post
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      IG_BUSINESS_ACCOUNT_ID: ${{ secrets.IG_BUSINESS_ACCOUNT_ID }}
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Resolve target seed & idempotency guard
+        id: resolve
+        env:
+          INPUT_SEED: ${{ inputs.seed }}
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          python3 - <<'PY'
+          import datetime as dt, json, os
+          from pathlib import Path
+
+          out = Path(os.environ["GITHUB_OUTPUT"])
+          seed = (os.environ.get("INPUT_SEED") or "").strip()
+          sched = (os.environ.get("EVENT_SCHEDULE") or "").strip()
+          today_ist = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=5, minutes=30)).strftime("%Y-%m-%d")
+
+          if not seed:
+              if today_ist != "2026-12-06":
+                  print(f"[SKIP] Scheduled backfill only active for 2026-12-06 IST (today={today_ist}).")
+                  out.open("a").write("should_run=false\n")
+                  raise SystemExit(0)
+              seed_map = {
+                  "30 23 * * *": "20261202-B",
+                  "30 4 * * *": "20261203-B",
+                  "0 9 * * *": "20261204-B",
+              }
+              seed = seed_map.get(sched, "")
+
+          if not seed:
+              print("[SKIP] No matching seed resolved.")
+              out.open("a").write("should_run=false\n")
+              raise SystemExit(0)
+
+          state = json.loads(Path("state/posted.json").read_text(encoding="utf-8"))
+          post = next((p for p in state.get("posts", []) if p.get("seed") == seed and not p.get("superseded")), None)
+          if not post:
+              print(f"[SKIP] Seed {seed} not found in state/posted.json.")
+              out.open("a").write("should_run=false\n")
+          elif str(post.get("instagram_media_id") or "").strip():
+              print(f"[SKIP] {seed} already has instagram_media_id={post['instagram_media_id']}.")
+              out.open("a").write("should_run=false\n")
+          else:
+              print(f"[OK] Proceeding with Instagram backfill for {seed}.")
+              out.open("a").write(f"should_run=true\nseed={seed}\n")
+          PY
+
+      - uses: actions/setup-python@v5
+        if: steps.resolve.outputs.should_run == 'true'
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies & yt-dlp
+        if: steps.resolve.outputs.should_run == 'true'
+        run: |
+          which ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          pip install -r requirements.txt yt-dlp
+
+      - name: Backfill YouTube Short to Instagram Reels
+        if: steps.resolve.outputs.should_run == 'true'
+        run: python scripts/instagram_backfill.py "${{ steps.resolve.outputs.seed }}"
+
+      - name: Commit posted.json
+        if: success() && steps.resolve.outputs.should_run == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/posted.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: instagram backfill ${{ steps.resolve.outputs.seed }} [skip ci]"
+            git pull --rebase origin main
+            git push origin main
+          fi
