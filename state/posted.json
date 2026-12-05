@@ -619,74 +619,25 @@
       "instagram_media_id": "",
       "instagram_url": "",
       "dry_run": false
-    }
-  ],
-  "retry_queue": [
+    },
     {
-      "platform": "instagram",
-      "format": "sorting_race",
-      "seed": "20261205-A",
-      "seo_package": {
-        "pattern_id": "pattern_algo_sound",
-        "youtube": {
-          "title": "Wait For The Final Sweep! 🔊 QuickSort Sorting Race",
-          "description": "Call it before the reveal! 👇 Every bounce is 100% physics-driven.\nLock your pick before the 3-2-1 countdown hits zero!\n\n💬 Did you pick QuickSort over ShellSort? 💻 Which two sorting algorithms should battle next? 👇\n\n🎲 Race seed: 20261205-A\n🏆 Season Standings & Playlist: https://www.youtube.com/@callitarena/playlists\n\n#shorts #sortingalgorithms #coding",
-          "tags": [
-            "sorting algorithms",
-            "sorting race",
-            "quicksort vs mergesort",
-            "algorithm visualization",
-            "computer science",
-            "satisfying audio",
-            "coding shorts",
-            "heapsort",
-            "radix sort",
-            "data structures",
-            "call it arena",
-            "tech trivia"
-          ],
-          "categoryId": "24",
-          "selfDeclaredMadeForKids": false,
-          "containsSyntheticMedia": false,
-          "localizations": {
-            "hi": {
-              "title": "रिवील से पहले सही जवाब बताएं! 🎯 Call It Arena Sorting Race",
-              "description": "काउंटडाउन खत्म होने से पहले अपना जवाब लॉक करें! 👇\nRace seed: 20261205-A\n#shorts #quiz #callitarena"
-            },
-            "pt": {
-              "title": "Acerte Antes da Revelação! 🎯 Desafio Call It Arena",
-              "description": "Comente sua resposta antes do fim da contagem! 👇\nRace seed: 20261205-A\n#shorts #quiz #callitarena"
-            },
-            "es": {
-              "title": "¡Adivina Antes de la Revelación! 🎯 Call It Arena",
-              "description": "¡Comenta tu respuesta antes de que termine la cuenta regresiva! 👇\nRace seed: 20261205-A\n#shorts #quiz #callitarena"
-            },
-            "id": {
-              "title": "Tebak Sebelum Reveal! 🎯 Tantangan Call It Arena",
-              "description": "Kunci jawabanmu di komentar sebelum hitungan mundur habis! 👇\nRace seed: 20261205-A\n#shorts #quiz #callitarena"
-            }
-          }
-        },
-        "instagram": {
-          "caption": "Call it before the reveal. 👇 Can you lock in the winner before the 3-2-1 countdown?\n\nDid you pick QuickSort over ShellSort? 💻 Which two sorting algorithms should battle next? 👇\nSeed: 20261205-A • Follow @callitarena for 2x daily arena battles!\n\n#techreels #sortingalgorithms #codingreels #computerscience #algorithmvisualization",
-          "share_to_feed": true,
-          "thumb_offset_ms": 16500,
-          "hashtags": [
-            "#techreels",
-            "#sortingalgorithms",
-            "#codingreels",
-            "#computerscience",
-            "#algorithmvisualization"
-          ]
-        },
-        "first_comment": "Did you pick QuickSort over ShellSort? 💻 Which two sorting algorithms should battle next? 👇"
-      },
-      "attempts": 1,
-      "last_error": "Failed to initialize IG Reels container: {'error': {'message': 'Error validating access token: The session has been invalidated because the user changed their password or Facebook has changed the session for security reasons.', 'code': 190, 'type': 'OAuthException', 'error_subcode': 460, 'fbtrace_id': 'AfTmzs79roAj_3oNXLDrar8'}}"
+      "timestamp_utc": "2026-12-05T21:33:37.326301+00:00",
+      "slot": "B",
+      "format": "marble_league",
+      "seed": "20261205-B",
+      "winner": "🇧🇩 Bangladesh",
+      "duration_sec": 26.0,
+      "file_size_mb": 3.813,
+      "youtube_title": "Nobody Guessed This Winner! 🏆 Marble Race S1·R27",
+      "youtube_video_id": "WNub8ahLhoU",
+      "youtube_url": "https://www.youtube.com/shorts/WNub8ahLhoU",
+      "instagram_media_id": "18105872387641816",
+      "instagram_url": "https://www.instagram.com/reel/DglQPO0MsDm/",
+      "dry_run": false
     }
   ],
+  "retry_queue": [],
   "recent_title_patterns": [
-    "pattern_vs",
     "pattern_derby_guess",
     "pattern_lastsec",
     "pattern_quake_which",
@@ -705,7 +656,8 @@
     "pattern_pick",
     "pattern_lead",
     "pattern_vs",
-    "pattern_algo_sound"
+    "pattern_algo_sound",
+    "pattern_nobody"
   ],
   "used_seeds": [
     "20261114-B",
@@ -749,7 +701,8 @@
     "20261203-B",
     "20261204-A",
     "20261204-B",
-    "20261205-A"
+    "20261205-A",
+    "20261205-B"
   ],
   "used_quiz_items": [
     "flag_TR",
@@ -761,7 +714,7 @@
   ],
   "youtube_quota": {
     "date": "2026-12-05",
-    "units_used": 1700,
+    "units_used": 3400,
     "daily_limit": 10000
   },
   "playlist_ids": {

@@ -1,8 +1,8 @@
 {
   "season": 1,
-  "race_number": 26,
+  "race_number": 27,
   "max_races_per_season": 28,
-  "stage": "Knockout Stage",
+  "stage": "Semi-Final",
   "countries": {
     "IN": {
       "code": "IN",
@@ -30,20 +30,20 @@
       "code": "BR",
       "name": "Brazil",
       "emoji": "🇧🇷",
-      "points": 84,
+      "points": 89,
       "wins": 4,
-      "podiums": 9,
-      "eliminated": false,
-      "eliminated_in": null,
+      "podiums": 10,
+      "eliminated": true,
+      "eliminated_in": 27,
       "league_points": 45
     },
     "ID": {
       "code": "ID",
       "name": "Indonesia",
       "emoji": "🇮🇩",
-      "points": 70,
+      "points": 77,
       "wins": 3,
-      "podiums": 9,
+      "podiums": 10,
       "eliminated": false,
       "eliminated_in": null,
       "league_points": 31
@@ -74,9 +74,9 @@
       "code": "BD",
       "name": "Bangladesh",
       "emoji": "🇧🇩",
-      "points": 69,
-      "wins": 2,
-      "podiums": 9,
+      "points": 79,
+      "wins": 3,
+      "podiums": 10,
       "eliminated": false,
       "eliminated_in": null,
       "league_points": 41
@@ -118,11 +118,11 @@
       "code": "DE",
       "name": "Germany",
       "emoji": "🇩🇪",
-      "points": 95,
+      "points": 98,
       "wins": 5,
       "podiums": 10,
-      "eliminated": false,
-      "eliminated_in": null,
+      "eliminated": true,
+      "eliminated_in": 27,
       "league_points": 26
     },
     "JP": {
@@ -1642,6 +1642,78 @@
         "BR": 84,
         "ID": 70,
         "BD": 69,
+        "US": 67,
+        "PH": 61,
+        "IN": 46,
+        "TR": 44,
+        "GB": 32,
+        "NG": 27,
+        "EG": 27,
+        "CA": 16,
+        "JP": 14,
+        "MX": 13,
+        "VN": 10,
+        "PK": 1
+      },
+      "wildcard": {
+        "code": "PH",
+        "user": "@cassidybernal8791"
+      }
+    },
+    {
+      "season": 1,
+      "race": 27,
+      "seed": "20261205-B",
+      "variant": "hexagon_spin",
+      "winner": "BD",
+      "podium": [
+        "BD",
+        "ID",
+        "BR"
+      ],
+      "eliminated": "DE",
+      "finish_order": [
+        "BD",
+        "ID",
+        "BR",
+        "DE"
+      ],
+      "points_multiplier": 1,
+      "stage": "Semi-Final",
+      "phase": "semifinal",
+      "rules_version": "v2_cumulative",
+      "points_by_team": {
+        "BD": 10,
+        "ID": 7,
+        "BR": 5,
+        "DE": 3
+      },
+      "eliminated_all": [
+        "BR",
+        "DE"
+      ],
+      "tiebreak_used": "semifinal_knockout",
+      "elimination_margin": null,
+      "host_override": false,
+      "race_codes": [
+        "BR",
+        "ID",
+        "BD",
+        "DE"
+      ],
+      "marble_radius": 30,
+      "intensity": 2.8,
+      "finish_times": {
+        "BD": 5.433,
+        "ID": 6.767,
+        "BR": 14.167,
+        "DE": 15.633
+      },
+      "points_after": {
+        "BD": 79,
+        "ID": 77,
+        "DE": 98,
+        "BR": 89,
         "US": 67,
         "PH": 61,
         "IN": 46,
