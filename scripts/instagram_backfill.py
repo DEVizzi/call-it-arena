@@ -1,8 +1,9 @@
-"""Backfill Instagram Reels with Marble League Shorts that only reached YouTube.
+"""Backfill Instagram Reels with Marble League Shorts from the rolling media-cache release.
 
-Downloads the exact published YouTube Short via yt-dlp, builds the Instagram Reels
-caption/metadata via `common.seo.generate_seo_package`, uploads to Instagram Reels,
-and records `instagram_media_id` / `instagram_url` in `state/posted.json`.
+Downloads the exact rendered MP4 (`<format>_<seed>.mp4`) from the `media-cache`
+GitHub Release, builds the Instagram Reels caption/metadata via
+`common.seo.generate_seo_package`, uploads to Instagram Reels, and records
+`instagram_media_id` / `instagram_url` in `state/posted.json`.
 
     python scripts/instagram_backfill.py 20261201-B
 """
@@ -19,26 +20,33 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from common.seo import generate_seo_package  # noqa: E402
-from common.upload_instagram import upload_to_instagram_reels  # noqa: E402
+from common.upload_instagram import MEDIA_RELEASE_TAG, upload_to_instagram_reels  # noqa: E402
 
 POSTED = ROOT / "state" / "posted.json"
 
 
-def _download_youtube_short(yt_url: str, out_path: Path) -> None:
-    """Download best MP4 (video+audio) from YouTube using yt-dlp."""
-    attempts = [
-        ["yt-dlp", "-f", "bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/b", "--merge-output-format", "mp4", "-o", str(out_path), yt_url],
-        ["yt-dlp", "--extractor-args", "youtube:player_client=android,ios", "-f", "b[ext=mp4]/b", "-o", str(out_path), yt_url],
+def _download_cached_mp4(asset_name: str, out_dir: Path) -> Path:
+    """Download the pre-rendered MP4 from the repository's media-cache GitHub Release."""
+    repo = (os.getenv("GITHUB_REPOSITORY") or "DEVizzi/call-it-arena").strip()
+    cmd = [
+        "gh",
+        "release",
+        "download",
+        MEDIA_RELEASE_TAG,
+        "--repo",
+        repo,
+        "--pattern",
+        asset_name,
+        "--dir",
+        str(out_dir),
+        "--clobber",
     ]
-    last_err = ""
-    for cmd in attempts:
-        if out_path.exists():
-            out_path.unlink()
-        res = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
-        if res.returncode == 0 and out_path.exists() and out_path.stat().st_size > 10_000:
-            return
-        last_err = (res.stderr or res.stdout or "").strip()[-400:]
-    raise RuntimeError(f"yt-dlp failed for {yt_url}: {last_err}")
+    res = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+    out_path = out_dir / asset_name
+    if res.returncode != 0 or not out_path.exists() or out_path.stat().st_size < 10_000:
+        err = (res.stderr or res.stdout or "").strip()[-400:]
+        raise RuntimeError(f"Failed to download {asset_name} from {MEDIA_RELEASE_TAG}: {err}")
+    return out_path
 
 
 def main(seeds: list[str]) -> int:
@@ -59,15 +67,8 @@ def main(seeds: list[str]) -> int:
             print(f"{seed}: already on Instagram ({post.get('instagram_url') or post['instagram_media_id']}) - skipped")
             continue
 
-        yt_url = str(post.get("youtube_url") or "").strip()
-        if not yt_url and post.get("youtube_video_id"):
-            yt_url = f"https://www.youtube.com/shorts/{post['youtube_video_id']}"
-        if not yt_url:
-            print(f"{seed}: missing youtube_url - skipped")
-            failed += 1
-            continue
-
         fmt = str(post.get("format") or "marble_league")
+        asset_name = f"{fmt}_{seed}.mp4"
         dur = float(post.get("duration_sec") or 24.0)
         context = {
             "comment_question": (
@@ -86,9 +87,8 @@ def main(seeds: list[str]) -> int:
         )
 
         with tempfile.TemporaryDirectory() as td:
-            mp4 = Path(td) / f"{seed}.mp4"
-            print(f"{seed}: downloading {yt_url} ...")
-            _download_youtube_short(yt_url, mp4)
+            print(f"{seed}: downloading {asset_name} from {MEDIA_RELEASE_TAG} release ...")
+            mp4 = _download_cached_mp4(asset_name, Path(td))
             print(f"{seed}: uploading {mp4.stat().st_size / (1024*1024):.2f} MB to Instagram Reels ...")
             ig_media_id, ig_url = upload_to_instagram_reels(
                 video_path=mp4,
