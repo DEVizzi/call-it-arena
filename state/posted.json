@@ -732,7 +732,7 @@
   ],
   "youtube_quota": {
     "date": "2026-12-06",
-    "units_used": 5100,
+    "units_used": 6800,
     "daily_limit": 10000
   },
   "playlist_ids": {
@@ -925,6 +925,17 @@
       "end_race": 28,
       "posted_utc": "2026-12-06T17:10:09.741473+00:00",
       "duration_sec": 635.31
+    },
+    "s1_part3": {
+      "video_id": "sVlMpyemRC8",
+      "url": "https://www.youtube.com/watch?v=sVlMpyemRC8",
+      "title": "Marble League Season 1 Finale (Part 3) — Races 21–28 & Grand Final 🏆",
+      "season": 1,
+      "recap_kind": "part3",
+      "start_race": 21,
+      "end_race": 28,
+      "posted_utc": "2026-12-06T23:36:00.850805+00:00",
+      "duration_sec": 300.9
     }
   }
 }
