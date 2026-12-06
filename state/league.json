@@ -1,17 +1,17 @@
 {
-  "season": 1,
-  "race_number": 27,
+  "season": 2,
+  "race_number": 0,
   "max_races_per_season": 28,
-  "stage": "Semi-Final",
+  "stage": "Group Stage",
   "countries": {
     "IN": {
       "code": "IN",
       "name": "India",
       "emoji": "🇮🇳",
-      "points": 46,
-      "wins": 4,
-      "podiums": 5,
-      "eliminated": true,
+      "points": 0,
+      "wins": 0,
+      "podiums": 0,
+      "eliminated": false,
       "eliminated_in": 24,
       "league_points": 40
     },
@@ -19,10 +19,10 @@
       "code": "US",
       "name": "USA",
       "emoji": "🇺🇸",
-      "points": 67,
-      "wins": 1,
-      "podiums": 7,
-      "eliminated": true,
+      "points": 0,
+      "wins": 0,
+      "podiums": 0,
+      "eliminated": false,
       "eliminated_in": 26,
       "league_points": 36
     },
@@ -30,10 +30,10 @@
       "code": "BR",
       "name": "Brazil",
       "emoji": "🇧🇷",
-      "points": 89,
-      "wins": 4,
-      "podiums": 10,
-      "eliminated": true,
+      "points": 0,
+      "wins": 0,
+      "podiums": 0,
+      "eliminated": false,
       "eliminated_in": 27,
       "league_points": 45
     },
@@ -41,21 +41,21 @@
       "code": "ID",
       "name": "Indonesia",
       "emoji": "🇮🇩",
-      "points": 77,
-      "wins": 3,
-      "podiums": 10,
+      "points": 0,
+      "wins": 0,
+      "podiums": 0,
       "eliminated": false,
-      "eliminated_in": null,
+      "eliminated_in": 28,
       "league_points": 31
     },
     "PH": {
       "code": "PH",
       "name": "Philippines",
       "emoji": "🇵🇭",
-      "points": 61,
-      "wins": 2,
-      "podiums": 8,
-      "eliminated": true,
+      "points": 0,
+      "wins": 0,
+      "podiums": 0,
+      "eliminated": false,
       "eliminated_in": 25,
       "league_points": 31
     },
@@ -63,10 +63,10 @@
       "code": "PK",
       "name": "Pakistan",
       "emoji": "🇵🇰",
-      "points": 1,
+      "points": 0,
       "wins": 0,
       "podiums": 0,
-      "eliminated": true,
+      "eliminated": false,
       "eliminated_in": 15,
       "league_points": 1
     },
@@ -74,9 +74,9 @@
       "code": "BD",
       "name": "Bangladesh",
       "emoji": "🇧🇩",
-      "points": 79,
-      "wins": 3,
-      "podiums": 10,
+      "points": 0,
+      "wins": 0,
+      "podiums": 0,
       "eliminated": false,
       "eliminated_in": null,
       "league_points": 41
@@ -85,10 +85,10 @@
       "code": "NG",
       "name": "Nigeria",
       "emoji": "🇳🇬",
-      "points": 27,
-      "wins": 1,
-      "podiums": 3,
-      "eliminated": true,
+      "points": 0,
+      "wins": 0,
+      "podiums": 0,
+      "eliminated": false,
       "eliminated_in": 21,
       "league_points": 23
     },
@@ -96,10 +96,10 @@
       "code": "MX",
       "name": "Mexico",
       "emoji": "🇲🇽",
-      "points": 13,
+      "points": 0,
       "wins": 0,
       "podiums": 0,
-      "eliminated": true,
+      "eliminated": false,
       "eliminated_in": 17,
       "league_points": 10
     },
@@ -107,10 +107,10 @@
       "code": "GB",
       "name": "UK",
       "emoji": "🇬🇧",
-      "points": 32,
-      "wins": 1,
-      "podiums": 3,
-      "eliminated": true,
+      "points": 0,
+      "wins": 0,
+      "podiums": 0,
+      "eliminated": false,
       "eliminated_in": 22,
       "league_points": 13
     },
@@ -118,10 +118,10 @@
       "code": "DE",
       "name": "Germany",
       "emoji": "🇩🇪",
-      "points": 98,
-      "wins": 5,
-      "podiums": 10,
-      "eliminated": true,
+      "points": 0,
+      "wins": 0,
+      "podiums": 0,
+      "eliminated": false,
       "eliminated_in": 27,
       "league_points": 26
     },
@@ -129,10 +129,10 @@
       "code": "JP",
       "name": "Japan",
       "emoji": "🇯🇵",
-      "points": 14,
+      "points": 0,
       "wins": 0,
-      "podiums": 2,
-      "eliminated": true,
+      "podiums": 0,
+      "eliminated": false,
       "eliminated_in": 18,
       "league_points": 13
     },
@@ -140,10 +140,10 @@
       "code": "TR",
       "name": "Turkey",
       "emoji": "🇹🇷",
-      "points": 44,
-      "wins": 1,
-      "podiums": 7,
-      "eliminated": true,
+      "points": 0,
+      "wins": 0,
+      "podiums": 0,
+      "eliminated": false,
       "eliminated_in": 23,
       "league_points": 26
     },
@@ -151,10 +151,10 @@
       "code": "EG",
       "name": "Egypt",
       "emoji": "🇪🇬",
-      "points": 27,
-      "wins": 1,
-      "podiums": 4,
-      "eliminated": true,
+      "points": 0,
+      "wins": 0,
+      "podiums": 0,
+      "eliminated": false,
       "eliminated_in": 20,
       "league_points": 12
     },
@@ -162,10 +162,10 @@
       "code": "VN",
       "name": "Vietnam",
       "emoji": "🇻🇳",
-      "points": 10,
+      "points": 0,
       "wins": 0,
-      "podiums": 1,
-      "eliminated": true,
+      "podiums": 0,
+      "eliminated": false,
       "eliminated_in": 16,
       "league_points": 10
     },
@@ -173,10 +173,10 @@
       "code": "CA",
       "name": "Canada",
       "emoji": "🇨🇦",
-      "points": 16,
-      "wins": 1,
-      "podiums": 1,
-      "eliminated": true,
+      "points": 0,
+      "wins": 0,
+      "podiums": 0,
+      "eliminated": false,
       "eliminated_in": 19,
       "league_points": 6
     }
@@ -1731,9 +1731,76 @@
         "code": "PH",
         "user": "@cassidybernal8791"
       }
+    },
+    {
+      "season": 1,
+      "race": 28,
+      "seed": "20261206-B-2",
+      "variant": "mega_gauntlet",
+      "winner": "BD",
+      "podium": [
+        "BD",
+        "ID"
+      ],
+      "eliminated": "ID",
+      "finish_order": [
+        "BD",
+        "ID"
+      ],
+      "points_multiplier": 1,
+      "stage": "Monthly Grand Final",
+      "phase": "final",
+      "rules_version": "v2_cumulative",
+      "points_by_team": {
+        "BD": 10,
+        "ID": 7
+      },
+      "eliminated_all": [
+        "ID"
+      ],
+      "tiebreak_used": "final_knockout",
+      "elimination_margin": null,
+      "host_override": false,
+      "race_codes": [
+        "ID",
+        "BD"
+      ],
+      "marble_radius": 30,
+      "intensity": 1.4,
+      "finish_times": {
+        "BD": 10.433
+      },
+      "points_after": {
+        "BD": 89,
+        "ID": 84,
+        "DE": 98,
+        "BR": 89,
+        "US": 67,
+        "PH": 61,
+        "IN": 46,
+        "TR": 44,
+        "GB": 32,
+        "NG": 27,
+        "EG": 27,
+        "CA": 16,
+        "JP": 14,
+        "MX": 13,
+        "VN": 10,
+        "PK": 1
+      },
+      "wildcard": {
+        "code": "PH",
+        "user": "@cassidybernal8791"
+      }
     }
   ],
-  "past_champions": [],
+  "past_champions": [
+    {
+      "season": 1,
+      "champion": "BD",
+      "points": 89
+    }
+  ],
   "rules_config": {
     "league_games": 14,
     "total_games": 28,
@@ -1761,5 +1828,140 @@
         "reason": "v1 knocked out 3rd-placed India on a single race; race 15 is replayed under v2"
       }
     }
-  ]
+  ],
+  "season_archive": {
+    "1": {
+      "champion": "BD",
+      "final_standings": [
+        {
+          "code": "BD",
+          "name": "Bangladesh",
+          "points": 89,
+          "wins": 4,
+          "podiums": 11,
+          "eliminated": false
+        },
+        {
+          "code": "ID",
+          "name": "Indonesia",
+          "points": 84,
+          "wins": 3,
+          "podiums": 11,
+          "eliminated": true
+        },
+        {
+          "code": "DE",
+          "name": "Germany",
+          "points": 98,
+          "wins": 5,
+          "podiums": 10,
+          "eliminated": true
+        },
+        {
+          "code": "BR",
+          "name": "Brazil",
+          "points": 89,
+          "wins": 4,
+          "podiums": 10,
+          "eliminated": true
+        },
+        {
+          "code": "US",
+          "name": "USA",
+          "points": 67,
+          "wins": 1,
+          "podiums": 7,
+          "eliminated": true
+        },
+        {
+          "code": "PH",
+          "name": "Philippines",
+          "points": 61,
+          "wins": 2,
+          "podiums": 8,
+          "eliminated": true
+        },
+        {
+          "code": "IN",
+          "name": "India",
+          "points": 46,
+          "wins": 4,
+          "podiums": 5,
+          "eliminated": true
+        },
+        {
+          "code": "TR",
+          "name": "Turkey",
+          "points": 44,
+          "wins": 1,
+          "podiums": 7,
+          "eliminated": true
+        },
+        {
+          "code": "GB",
+          "name": "UK",
+          "points": 32,
+          "wins": 1,
+          "podiums": 3,
+          "eliminated": true
+        },
+        {
+          "code": "NG",
+          "name": "Nigeria",
+          "points": 27,
+          "wins": 1,
+          "podiums": 3,
+          "eliminated": true
+        },
+        {
+          "code": "EG",
+          "name": "Egypt",
+          "points": 27,
+          "wins": 1,
+          "podiums": 4,
+          "eliminated": true
+        },
+        {
+          "code": "CA",
+          "name": "Canada",
+          "points": 16,
+          "wins": 1,
+          "podiums": 1,
+          "eliminated": true
+        },
+        {
+          "code": "JP",
+          "name": "Japan",
+          "points": 14,
+          "wins": 0,
+          "podiums": 2,
+          "eliminated": true
+        },
+        {
+          "code": "MX",
+          "name": "Mexico",
+          "points": 13,
+          "wins": 0,
+          "podiums": 0,
+          "eliminated": true
+        },
+        {
+          "code": "VN",
+          "name": "Vietnam",
+          "points": 10,
+          "wins": 0,
+          "podiums": 1,
+          "eliminated": true
+        },
+        {
+          "code": "PK",
+          "name": "Pakistan",
+          "points": 1,
+          "wins": 0,
+          "podiums": 0,
+          "eliminated": true
+        }
+      ]
+    }
+  }
 }
