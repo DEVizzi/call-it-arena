@@ -120,12 +120,12 @@ OUTRO_START_SEC = 24.2
 
 PHYSICS_SUBSTEPS = 4
 
-# Grand Final (race 28) MEGA RACE timeline: longer video, triple points, champion reveal
-MEGA_TOTAL_DURATION = 40.0
-MEGA_COUNTDOWN_START_SEC = 29.5
-MEGA_REVEAL_START_SEC = 32.5
-MEGA_STANDINGS_PAGE_SEC = 36.0
-MEGA_OUTRO_START_SEC = 38.2
+# Grand Final (race 28) MEGA RACE timeline: max 59s Shorts cap, cuts right when winner finishes + grand victor showcase
+MEGA_TOTAL_DURATION = 59.0
+MEGA_COUNTDOWN_START_SEC = 39.0
+MEGA_REVEAL_START_SEC = 42.0
+MEGA_STANDINGS_PAGE_SEC = 45.8
+MEGA_OUTRO_START_SEC = 55.2
 GRAND_FINAL_POINTS_MULTIPLIER = 3
 
 
@@ -140,7 +140,7 @@ class RacePacing:
 
 
 REGULAR_PACING = RacePacing()
-MEGA_PACING = RacePacing(sim_until=MEGA_REVEAL_START_SEC, t1_lo=9.0, t1_hi=24.0, early_cut=20.0)
+MEGA_PACING = RacePacing(sim_until=MEGA_REVEAL_START_SEC, t1_lo=16.0, t1_hi=36.0, early_cut=14.0)
 
 
 def load_league_state(path: Path = LEAGUE_STATE_FILE) -> Dict[str, Any]:
@@ -368,6 +368,8 @@ def race_quality_penalty(sim: RaceSimulation, n_racers: int, pacing: RacePacing 
     times = sorted(sim.finish_times.values())
     t1 = times[0] if times else 99.0
     pen = 0.0
+    if not times:
+        pen += 40.0  # ensure a real crossing winner whenever possible
     if t1 < pacing.t1_lo:
         pen += (pacing.t1_lo - t1) * 3.0
     if t1 > pacing.t1_hi:
@@ -381,7 +383,7 @@ def race_quality_penalty(sim: RaceSimulation, n_racers: int, pacing: RacePacing 
     return pen
 
 
-INTENSITY_LADDER = [1.0, 0.7, 1.4, 0.5, 2.0, 0.35, 2.8, 0.25, 4.0, 0.85, 1.2, 0.6, 1.7]
+INTENSITY_LADDER = [1.0, 0.7, 1.4, 0.5, 2.0, 0.35, 2.8, 0.25, 4.0, 0.85, 1.2, 0.6, 1.7, 5.0]
 
 
 def run_tuned_race(
@@ -798,10 +800,12 @@ def _draw_champion_card(
     season: int,
     t_in: float,
     theme: Optional[SeasonTheme] = None,
+    winner_code: Optional[str] = None,
 ) -> Image.Image:
     """
-    Grand Final page 2: SEASON CHAMPION ceremony — trophy, champion flag, podium (top 3 by final points),
-    final top-8 table and a 'Season N+1 starts tomorrow' teaser. `t_in` animates the confetti.
+    Grand Final page 2: GRAND VICTOR & SEASON CHAMPION ceremony — radiant golden spotlight,
+    trophy, champion flag, celebratory tribute praising the winner, podium, final top-8 table,
+    and next-season teaser. `t_in` animates the confetti and spotlight pulse.
     """
     draw = ImageDraw.Draw(frame)
     cx = VIDEO_WIDTH // 2
@@ -825,68 +829,103 @@ def _draw_champion_card(
     else:
         draw.rounded_rectangle([54, 360, VIDEO_WIDTH - 54, 1615], radius=36, fill=card_bg, outline=gold, width=6)
 
-    # confetti (deterministic)
+    # Golden spotlight halo & radiating rays behind the champion trophy
+    tx, ty = cx, 526
+    pulse = 1.0 + 0.08 * math.sin(t_in * 4.5)
+    for ray_i in range(12):
+        ang = (2.0 * math.pi * ray_i / 12.0) + t_in * 0.28
+        rx = tx + math.cos(ang) * 195 * pulse
+        ry = (ty - 24) + math.sin(ang) * 115 * pulse
+        draw.line([(tx, ty - 24), (rx, ry)], fill=(95, 75, 24), width=6)
+    for rad, col in ((int(128 * pulse), (120, 92, 22)), (int(96 * pulse), (175, 136, 32))):
+        draw.ellipse([tx - rad, (ty - 32) - rad, tx + rad, (ty - 32) + rad], outline=col, width=3)
+
+    # Confetti burst (deterministic)
     crng = random.Random(season * 7919)
-    for i in range(90):
+    for i in range(135):
         x0 = crng.uniform(70, VIDEO_WIDTH - 70)
-        y0 = 370 + ((crng.uniform(0, 1200) + t_in * crng.uniform(160, 320)) % 1230)
-        col = conf_palette[i % len(conf_palette)] if i % 3 else (255, 220, 90)
+        y0 = 370 + ((crng.uniform(0, 1200) + t_in * crng.uniform(170, 340)) % 1230)
+        col = conf_palette[i % len(conf_palette)] if i % 3 else (255, 225, 105)
         draw.rectangle([x0, y0, x0 + 9, y0 + 16], fill=col)
+
     champ = standings[0]
-    draw_centered_text(draw, f"SEASON {season} CHAMPION", cx, 384, get_font(70, title=True), fill=gold)
-    # trophy
-    tx, ty = cx, 560
-    draw.polygon([(tx - 80, ty - 90), (tx + 80, ty - 90), (tx + 55, ty), (tx - 55, ty)], fill=(255, 196, 40), outline=TEXT_WHITE)
-    draw.arc([tx - 125, ty - 95, tx - 45, ty - 15], 90, 270, fill=(255, 196, 40), width=10)
-    draw.arc([tx + 45, ty - 95, tx + 125, ty - 15], 270, 90, fill=(255, 196, 40), width=10)
-    draw.rectangle([tx - 14, ty, tx + 14, ty + 40], fill=(255, 196, 40))
-    draw.rounded_rectangle([tx - 60, ty + 40, tx + 60, ty + 64], radius=6, fill=(160, 110, 20))
-    flag = load_circular_flag_icon(champ["code"], diameter=96, border_color=TEXT_WHITE, border_width=4)
-    frame.paste(flag, (tx - 48, ty - 96), flag)
-    draw_centered_text(draw, f"{champ['name'].upper()}  •  {champ['points']} PTS  •  {champ['wins']} WINS", cx, 650,
-                       get_font(40, title=True), fill=TEXT_WHITE)
-    # podium 2-1-3
+    champ_name = str(champ["name"])
+    champ_wins = int(champ.get("wins", 0))
+    champ_podiums = int(champ.get("podiums", 0))
+    draw_centered_text(draw, f"SEASON {season} GRAND CHAMPION", cx, 376, get_font(62, title=True), fill=gold)
+
+    # Trophy + oversized champion flag
+    draw.polygon([(tx - 78, ty - 76), (tx + 78, ty - 76), (tx + 54, ty + 6), (tx - 54, ty + 6)], fill=(255, 196, 40), outline=TEXT_WHITE)
+    draw.arc([tx - 122, ty - 82, tx - 44, ty - 4], 90, 270, fill=(255, 196, 40), width=10)
+    draw.arc([tx + 44, ty - 82, tx + 122, ty - 4], 270, 90, fill=(255, 196, 40), width=10)
+    draw.rectangle([tx - 14, ty + 6, tx + 14, ty + 42], fill=(255, 196, 40))
+    draw.rounded_rectangle([tx - 62, ty + 42, tx + 62, ty + 64], radius=6, fill=(160, 110, 20))
+    flag = load_circular_flag_icon(champ["code"], diameter=100, border_color=TEXT_WHITE, border_width=4)
+    frame.paste(flag, (tx - 50, ty - 92), flag)
+
+    draw_centered_text(
+        draw,
+        f"{champ_name.upper()}  •  {champ['points']} PTS  •  {champ_wins} WINS  •  {champ_podiums} PODIUMS",
+        cx,
+        598,
+        get_font(33, title=True),
+        fill=TEXT_WHITE,
+    )
+
+    # Celebratory Victor Tribute Box (praising the champion / finale victor)
+    draw.rounded_rectangle([94, 646, VIDEO_WIDTH - 94, 724], radius=18, fill=row_bg, outline=gold, width=3)
+    if winner_code and winner_code != champ["code"] and winner_code in COUNTRIES_META:
+        fin_name = str(COUNTRIES_META[winner_code]["name"])
+        praise_top = f"FINALE HERO: {fin_name.upper()} CONQUERED THE MEGA GAUNTLET!"
+    else:
+        praise_top = f"ALL HAIL {champ_name.upper()} — CLUTCH SPEED & CHAMPION HEART!"
+    praise_sub = f"Unstoppable grit under pressure. Take a bow, {champ_name}!"
+    draw_centered_text(draw, praise_top, cx, 656, get_font(24, bold=True), fill=gold)
+    draw_centered_text(draw, praise_sub, cx, 688, get_font(22, bold=True), fill=TEXT_WHITE)
+
+    # Podium 2-1-3
     podium = standings[:3]
-    blocks = [(1, cx - 280, 150), (0, cx - 90, 210), (2, cx + 100, 110)]
-    base_y = 1000
+    blocks = [(1, cx - 280, 122), (0, cx - 90, 168), (2, cx + 100, 94)]
+    base_y = 1012
     for rank_idx, x0, h in blocks:
         if rank_idx >= len(podium):
             continue
         entry = podium[rank_idx]
         col = [gold, (200, 205, 215), (205, 127, 50)][rank_idx]
         draw.rectangle([x0, base_y - h, x0 + 180, base_y], fill=col, outline=TEXT_WHITE, width=3)
-        draw_centered_text(draw, f"#{rank_idx + 1}", x0 + 90, base_y - h + 12, get_font(52, title=True), fill=BG_COLOR)
-        icon = load_circular_flag_icon(entry["code"], diameter=80, border_color=TEXT_WHITE, border_width=3)
-        frame.paste(icon, (x0 + 50, base_y - h - 92), icon)
-        draw_centered_text(draw, f"{entry['name']} ({entry['points']})", x0 + 90, base_y + 10, get_font(26, bold=True), fill=TEXT_WHITE)
-    # rest of top 8
-    row_y = 1070
-    font_row = get_font(28, bold=True)
+        draw_centered_text(draw, f"#{rank_idx + 1}", x0 + 90, base_y - h + 10, get_font(48, title=True), fill=BG_COLOR)
+        icon = load_circular_flag_icon(entry["code"], diameter=74, border_color=TEXT_WHITE, border_width=3)
+        frame.paste(icon, (x0 + 53, base_y - h - 82), icon)
+        draw_centered_text(draw, f"{entry['name']} ({entry['points']})", x0 + 90, base_y + 8, get_font(25, bold=True), fill=TEXT_WHITE)
+
+    # Rest of top 8
+    row_y = 1062
+    font_row = get_font(26, bold=True)
     for rank, entry in enumerate(standings[3:8], start=4):
-        draw.rounded_rectangle([110, row_y, VIDEO_WIDTH - 110, row_y + 52], radius=12, fill=row_bg)
-        draw.text((132, row_y + 10), f"#{rank}  {entry['name']}", font=font_row, fill=TEXT_WHITE)
+        draw.rounded_rectangle([110, row_y, VIDEO_WIDTH - 110, row_y + 48], radius=12, fill=row_bg)
+        draw.text((132, row_y + 9), f"#{rank}  {entry['name']}", font=font_row, fill=TEXT_WHITE)
         pts = f"{entry['points']} PTS"
         pb = draw.textbbox((0, 0), pts, font=font_row)
-        draw.text((VIDEO_WIDTH - 132 - (pb[2] - pb[0]), row_y + 10), pts, font=font_row, fill=gold)
-        row_y += 60
+        draw.text((VIDEO_WIDTH - 132 - (pb[2] - pb[0]), row_y + 9), pts, font=font_row, fill=gold)
+        row_y += 54
 
     next_theme = get_season_theme(season + 1)
     if use_theme and theme:
         draw_beveled_panel(
             draw,
-            (104, 1410, VIDEO_WIDTH - 104, 1558),
+            (104, 1388, VIDEO_WIDTH - 104, 1538),
             radius=20,
             fill=theme.bg_outer,
             outer_border=gold,
             outer_width=3,
             inner_border=theme.panel_border,
         )
-        draw_centered_text(draw, f"NEXT UP  •  SEASON {season + 1} EDITION", cx, 1430,
+        draw_centered_text(draw, f"NEXT UP  •  SEASON {season + 1} EDITION", cx, 1408,
                            get_font(24, bold=True), fill=gold)
-        draw_centered_text(draw, f"{next_theme.edition_name} ARENA STARTS TOMORROW!", cx, 1476,
+        draw_centered_text(draw, f"{next_theme.edition_name} ARENA STARTS TOMORROW!", cx, 1454,
                            get_font(36, title=True), fill=TEXT_WHITE)
     else:
-        draw_centered_text(draw, f"SEASON {season + 1} STARTS TOMORROW — ALL 16 COUNTRIES BACK AT 0", cx, row_y + 16,
+        draw_centered_text(draw, f"SEASON {season + 1} STARTS TOMORROW — ALL 16 COUNTRIES BACK AT 0", cx, max(row_y + 18, 1396),
                            get_font(28, bold=True), fill=ACCENT_YELLOW)
     return frame
 
@@ -1056,6 +1095,14 @@ def generate_marble_league_video(
     winner_code = full_finish_order[0]
     podium_codes = full_finish_order[:5]
 
+    # Finish the Grand Final race cleanly once we have a winner (no dead-air bounce after victory),
+    # devoting all remaining time up to 59.0s to the Grand Champion celebration & tribute.
+    if is_grand_final and winner_code in sim.finish_times:
+        t_win = float(sim.finish_times[winner_code])
+        reveal_start_sec = round(min(MEGA_REVEAL_START_SEC, max(20.0, t_win + 2.4)), 1)
+        countdown_start_sec = round(max(13.5, reveal_start_sec - 3.0), 1)
+        standings_page_sec = round(reveal_start_sec + 3.8, 1)
+
     # v2: score + decide the elimination from the replayed log (lowest CUMULATIVE total, not last in this race)
     rec = league_rules.record_game(state, race_num, stage_name, full_finish_order, LEAGUE_COUNTRY_CODES,
                                    seed=seed, cfg=rules_cfg)
@@ -1198,7 +1245,8 @@ def generate_marble_league_video(
     add_countdown_and_reveal_sfx(sfx_events, countdown_start_sec, reveal_start_sec)
     sfx_events.append(SfxEvent(timestamp_sec=standings_page_sec, kind="tick", gain=0.6, pitch_shift=0.9))
     if is_grand_final:
-        sfx_events.append(SfxEvent(timestamp_sec=standings_page_sec + 0.1, kind="reveal_fanfare", gain=0.9, pitch_shift=1.12))
+        sfx_events.append(SfxEvent(timestamp_sec=standings_page_sec + 0.1, kind="reveal_fanfare", gain=0.95, pitch_shift=1.12))
+        sfx_events.append(SfxEvent(timestamp_sec=standings_page_sec + 5.5, kind="reveal_fanfare", gain=0.75, pitch_shift=1.0))
 
     # Build TTS voiceover cues & burned-in captions
     hook_spoken = (
@@ -1257,6 +1305,34 @@ def generate_marble_league_video(
         )
         if post_line is not None:
             planned.append(post_line)
+        if is_grand_final:
+            champ_row = standings[0]
+            champ_name = str(champ_row["name"])
+            champ_wins = int(champ_row.get("wins", 0))
+            champ_podiums = int(champ_row.get("podiums", 0))
+            planned.append(
+                PlannedLine(
+                    t=standings_page_sec + 0.45,
+                    text=(
+                        f"All hail {champ_name}, your Season {season} champions! "
+                        f"With {champ_wins} victories and {champ_podiums} podiums, "
+                        f"{champ_name} showed pure heart and greatness!"
+                    ),
+                    window_end=outro_start_sec - 0.35,
+                    priority=4,
+                )
+            )
+            planned.append(
+                PlannedLine(
+                    t=min(outro_start_sec - 4.2, standings_page_sec + 7.2),
+                    text=(
+                        f"What a clutch drive through the Mega Gauntlet by {winner_meta['name']}! "
+                        f"Unstoppable speed under pressure. Take a bow, {champ_name}!"
+                    ),
+                    window_end=outro_start_sec - 0.25,
+                    priority=3,
+                )
+            )
         tts_dir = output_dir / "tts_cache"
         voice_cues = schedule_lines_into_cues(voice_cues, planned, lambda txt: synthesize_phrase(txt, tts_dir))
     except Exception as e:
@@ -1428,9 +1504,9 @@ def generate_marble_league_video(
                         fill=TEXT_WHITE,
                     )
                     hidden = (
-                        f"{points_multiplier}X POINTS • NAMES HIDDEN"
-                        if points_multiplier > 1
-                        else "NAMES HIDDEN UNTIL REVEAL"
+                        "WINNER CROSSED! CHECK REVEAL!"
+                        if is_grand_final and f_state["finished"] >= 1
+                        else (f"{points_multiplier}X POINTS • NAMES HIDDEN" if points_multiplier > 1 else "NAMES HIDDEN UNTIL REVEAL")
                     )
                     hb = draw.textbbox((0, 0), hidden, font=get_font(23, bold=True))
                     draw.text(
@@ -1455,7 +1531,11 @@ def generate_marble_league_video(
                     draw.text((92, 1400), f"ARENA: {arena.label.upper()}", font=get_font(26, bold=True), fill=ACCENT_YELLOW)
                     draw.text((92, 1440), f"{arena.finish_word}: {f_state['finished']}/{len(race_codes)}",
                               font=get_font(34, bold=True), fill=TEXT_WHITE)
-                    hidden = f"{points_multiplier}X POINTS • NAMES HIDDEN" if points_multiplier > 1 else "RESULTS HIDDEN UNTIL REVEAL"
+                    hidden = (
+                        "WINNER CROSSED! CHECK REVEAL!"
+                        if is_grand_final and f_state["finished"] >= 1
+                        else (f"{points_multiplier}X POINTS • NAMES HIDDEN" if points_multiplier > 1 else "RESULTS HIDDEN UNTIL REVEAL")
+                    )
                     hb = draw.textbbox((0, 0), hidden, font=get_font(24, bold=True))
                     draw.text((VIDEO_WIDTH - 92 - (hb[2] - hb[0]), 1448), hidden, font=get_font(24, bold=True),
                               fill=TEXT_MUTED)
@@ -1464,7 +1544,7 @@ def generate_marble_league_video(
                                                 arena.label, arena.finish_word, points_multiplier, theme=hud_theme)
             elif is_grand_final:
                 frame = _draw_champion_card(card_backdrop.copy(), standings, season, t_sec - standings_page_sec,
-                                            theme=hud_theme)
+                                            theme=hud_theme, winner_code=winner_code)
             else:
                 frame = _draw_standings_card(card_backdrop.copy(), winner_code, standings, season, race_num, stage_name,
                                              cliffhanger_text, eliminated_this_race, theme=hud_theme,

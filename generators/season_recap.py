@@ -1003,20 +1003,30 @@ class RecapBuilder:
     def champion(self) -> Segment:
         th = self.theme
         champ = self.data.champion
-        row = next((r for r in self.data.final_table if r["code"] == champ), {"points": 0, "wins": 0})
+        row = next((r for r in self.data.final_table if r["code"] == champ), {"points": 0, "wins": 0, "podiums": 0})
         base = self.chrome.bg.copy()
         name = country_name(champ)
-        spoken = f"{name} are the season {self.season} champions!"
-        spoken2 = f"{int(row.get('points', 0))} points and {int(row.get('wins', 0))} race wins."
-        dur = 10.0
+        pts = int(row.get("points", 0))
+        wins = int(row.get("wins", 0))
+        podiums = int(row.get("podiums", 0))
+        spoken = f"All hail {name}, your season {self.season} champions!"
+        spoken2 = f"{pts} points, {wins} race wins, and {podiums} podium finishes all season long."
+        spoken3 = f"Pure heart, fearless speed, and unforgettable poise under pressure. Take a bow, {name}!"
+        dur = 15.5
         rng = random.Random(self.season)
         confetti = [(rng.uniform(0, W), rng.uniform(-H, 0), rng.uniform(140, 320), rng.choice(
             [GOLD, th.primary_accent, th.secondary_accent, TEXT_WHITE, ACCENT_GREEN]), rng.uniform(0, 6.28))
-            for _ in range(160)]
+            for _ in range(200)]
 
         def render(t: float) -> Image.Image:
             img = base.copy()
             d = ImageDraw.Draw(img)
+            cx, cy = W / 2, 410
+            pulse = 1.0 + 0.08 * math.sin(t * 4.0)
+            for ray_i in range(12):
+                ang = (2.0 * math.pi * ray_i / 12.0) + t * 0.25
+                d.line([(cx, cy - 80), (cx + math.cos(ang) * 440 * pulse, (cy - 80) + math.sin(ang) * 240 * pulse)],
+                       fill=(95, 76, 22), width=8)
             for x, y, sp, col, ph in confetti:
                 yy = (y + sp * t) % (H + 40) - 20
                 xx = x + 18 * math.sin(t * 2 + ph)
@@ -1024,24 +1034,26 @@ class RecapBuilder:
             p = ease_out(t / 0.9)
             dd = int(340 * (0.7 + 0.3 * p))
             # trophy
-            cx, cy = W / 2, 420
             d.polygon([(cx - 210, cy - 200), (cx + 210, cy - 200), (cx + 150, cy + 40), (cx - 150, cy + 40)], fill=GOLD)
             d.rectangle([cx - 30, cy + 40, cx + 30, cy + 130], fill=GOLD)
             d.rounded_rectangle([cx - 140, cy + 130, cx + 140, cy + 175], radius=10, fill=(150, 110, 30))
             paste_flag(img, champ, cx, cy - 90, dd, border=GOLD, bw=8)
             q = ease_out((t - 0.7) / 0.6)
             if q > 0:
-                text_c(d, f"SEASON {self.season} CHAMPION", W / 2, 640, get_font(72, title=True),
+                text_c(d, f"ALL HAIL • SEASON {self.season} CHAMPION", W / 2, 622, get_font(62, title=True),
                        blend_rgb(th.bg_outer, GOLD, q))
-                text_c(d, name.upper(), W / 2, 720, get_font(150, title=True), blend_rgb(th.bg_outer, TEXT_WHITE, q))
-                text_c(d, f"{int(row.get('points', 0))} PTS  •  {int(row.get('wins', 0))} WINS", W / 2, 885,
-                       get_font(54, title=True), blend_rgb(th.bg_outer, th.primary_accent, q))
+                text_c(d, name.upper(), W / 2, 696, get_font(142, title=True), blend_rgb(th.bg_outer, TEXT_WHITE, q))
+                text_c(d, f"{pts} PTS  •  {wins} WINS  •  {podiums} PODIUMS  •  CHAMPIONSHIP GREATNESS", W / 2, 856,
+                       get_font(44, title=True), blend_rgb(th.bg_outer, th.primary_accent, q))
             self.chrome.caption(img, _active(voice, self.bank, t))
             return img
 
-        voice = layout_lines(self.bank, [(1.0, spoken, 3), (1.0 + self.bank.dur(spoken) + 0.4, spoken2, 2)], dur)
+        t2 = 1.0 + self.bank.dur(spoken) + 0.35
+        t3 = t2 + self.bank.dur(spoken2) + 0.35
+        voice = layout_lines(self.bank, [(1.0, spoken, 3), (t2, spoken2, 2), (t3, spoken3, 1)], dur)
         return Segment("champion", dur, render, voice=voice, chapter="Champion",
-                       sfx=[SfxEvent(0.2, "reveal_fanfare", 0.95, 1.0), SfxEvent(1.0, "reveal_fanfare", 0.7, 1.12)])
+                       sfx=[SfxEvent(0.2, "reveal_fanfare", 0.95, 1.0), SfxEvent(1.0, "reveal_fanfare", 0.75, 1.12),
+                            SfxEvent(t3, "reveal_fanfare", 0.65, 1.05)])
 
     # ---------------------------------------------------------------- awards
     def awards(self) -> List[Segment]:

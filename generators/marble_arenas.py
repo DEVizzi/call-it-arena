@@ -435,34 +435,68 @@ def _pendulum_gauntlet(space, rng, n, r, intensity) -> ArenaConfig:
 
 def _mega_gauntlet(space, rng, n, r, intensity) -> ArenaConfig:
     """
-    GRAND FINAL ONLY — three stages in one screen:
-      1) break out of a spinning ring (with a centre spinner),  2) survive the windmill field,
-      3) squeeze through the hourglass neck to the finish line.
+    GRAND FINAL ONLY — expanded epic obstacle course built for the championship:
+      1) counter-rotating outer ring + inner deflector ring + twin-blade hyper-spinner + perimeter bumpers,
+      2) staggered pinball kicker peg matrix + 7 counter-rotating windmills across two tiers,
+      3) twin out-of-phase swinging pendulum smashers guarding the golden hourglass choke.
     """
     kit = ArenaKit(space)
     _box_walls(kit)
-    rc = (ARENA_CX, 612.0)
+    rc = (ARENA_CX, 608.0)
     speed, gap = _ring_params(rng, intensity)
-    kit.add_kinematic("mega_outer", rc, angular_velocity=speed * 0.9, angle=GAP_UP)
-    kit.ring(222.0, gap * 0.85, (255, 210, 60), "mega_outer", thickness=11.0)
-    kit.add_kinematic("mega_spinner", rc, angular_velocity=-speed * 1.5)
-    kit.seg((-92, 0), (92, 0), 9.0, PINK, "mega_spinner", elasticity=0.95)
-    base = rng.uniform(1.7, 2.3) * rng.choice([-1.0, 1.0])
-    for i, (x, y) in enumerate([(200.0, 925.0), (540.0, 960.0), (880.0, 925.0), (360.0, 1085.0), (720.0, 1085.0)]):
+
+    # Stage 1: Outer crown ring + inner chaos ring + dual cross-spinner + perimeter pinball bumpers
+    kit.add_kinematic("mega_outer", rc, angular_velocity=speed * 0.85, angle=GAP_UP)
+    kit.ring(224.0, gap * 0.90, (255, 210, 60), "mega_outer", thickness=11.0)
+    kit.add_kinematic("mega_inner", rc, angular_velocity=-speed * 1.25, angle=GAP_UP + math.pi)
+    kit.ring(104.0, max(58.0, gap * 1.15), CYAN, "mega_inner", thickness=8.0)
+    kit.add_kinematic("mega_spinner", rc, angular_velocity=-speed * 1.65)
+    kit.seg((-74, 0), (74, 0), 9.0, PINK, "mega_spinner", elasticity=0.95)
+    kit.seg((0, -56), (0, 56), 8.0, PINK, "mega_spinner", elasticity=0.95)
+
+    for px, py in ((150.0, 480.0), (930.0, 480.0), (140.0, 640.0), (940.0, 640.0), (205.0, 790.0), (875.0, 790.0)):
+        kit.circle((px, py), 14.0, (255, 210, 60), elasticity=1.02)
+
+    # Stage 2: Tiered pinball pegs + 7 counter-rotating windmills
+    for px, py in ((220.0, 852.0), (380.0, 856.0), (540.0, 848.0), (700.0, 856.0), (860.0, 852.0)):
+        kit.circle((px, py), 13.0, ACCENT_RED, elasticity=1.04)
+
+    base = rng.uniform(1.8, 2.4) * rng.choice([-1.0, 1.0])
+    mill_coords = [
+        (180.0, 935.0), (420.0, 935.0), (660.0, 935.0), (900.0, 935.0),
+        (265.0, 1085.0), (540.0, 1085.0), (815.0, 1085.0),
+    ]
+    for i, (x, y) in enumerate(mill_coords):
         key = f"mega_mill{i}"
         kit.add_kinematic(key, (x, y), angular_velocity=base * (1 if i % 2 == 0 else -1))
         col = CYAN if i % 2 == 0 else LIME
-        kit.seg((-78, 0), (78, 0), 8.0, col, key, elasticity=0.75)
-        kit.seg((0, -78), (0, 78), 8.0, col, key, elasticity=0.75)
-    neck = rng.uniform(128.0, 142.0)
-    kit.seg((WALL_L, 1170.0), (540.0 - neck / 2, 1268.0), 8.0, (255, 210, 60), elasticity=0.4, friction=0.05)
-    kit.seg((WALL_R, 1170.0), (540.0 + neck / 2, 1268.0), 8.0, (255, 210, 60), elasticity=0.4, friction=0.05)
+        arm = 62.0 if i < 4 else 66.0
+        kit.seg((-arm, 0), (arm, 0), 8.0, col, key, elasticity=0.78)
+        kit.seg((0, -arm), (0, arm), 8.0, col, key, elasticity=0.78)
+
+    for px, py in ((300.0, 1012.0), (540.0, 1008.0), (780.0, 1012.0)):
+        kit.circle((px, py), 13.0, ACCENT_YELLOW, elasticity=1.04)
+
+    # Stage 3: Twin swinging pendulums guarding the golden hourglass choke
+    pend_omega = rng.uniform(2.1, 2.7)
+    for idx, px in enumerate((385.0, 695.0)):
+        key = f"mega_pend{idx}"
+        phase = idx * math.pi + rng.uniform(0.0, 0.8)
+        amp = 0.72
+        kit.add_kinematic(key, (px, 1135.0), angle=amp * math.sin(phase),
+                          driver=oscillating_driver(amp, pend_omega, phase))
+        kit.seg((0, 0), (0, 78.0), 5.0, STEEL, key, elasticity=0.65)
+        kit.circle((0, 78.0), 16.0, PINK, key, elasticity=0.98)
+
+    neck = rng.uniform(132.0, 148.0)
+    kit.seg((WALL_L, 1195.0), (540.0 - neck / 2, 1276.0), 8.0, (255, 210, 60), elasticity=0.4, friction=0.05)
+    kit.seg((WALL_R, 1195.0), (540.0 + neck / 2, 1276.0), 8.0, (255, 210, 60), elasticity=0.4, friction=0.05)
     return ArenaConfig(
         "mega_gauntlet", "Mega Gauntlet", "GRAND FINAL: MEGA RACE!",
-        "Ring, windmills, hourglass. Who wins the Grand Final?", "line", kit,
-        _annulus_spawn(rng, n, r, 108.0, 178.0, center=rc), (0.0, 470.0 * intensity),
-        spawn_velocity=(-150.0, 150.0, -150.0, 90.0),
-        marble_elasticity=0.6, marble_friction=0.12, bg_style="lanes", finish_word="FINISHED",
+        "Rings, bumpers, windmills, pendulums, hourglass. Who wins the Grand Final?", "line", kit,
+        _annulus_spawn(rng, n, r, 138.0, 186.0, center=rc), (0.0, 480.0 * intensity),
+        spawn_velocity=(-165.0, 165.0, -155.0, 95.0),
+        marble_elasticity=0.64, marble_friction=0.10, bg_style="lanes", finish_word="FINISHED",
     )
 
 
