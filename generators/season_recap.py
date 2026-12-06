@@ -269,7 +269,7 @@ def build_season_data(
     if archive:
         final_table = list(archive["final_standings"])
     else:
-        order_final = ranking(last_pts, list(elim.keys()))
+        order_final = ranking(last_pts, elim)
         final_table = [
             {"code": c, "name": country_name(c), "points": int(round(last_pts.get(c, 0.0))), "wins": wins.get(c, 0),
              "podiums": pods.get(c, 0), "eliminated": c in elim}
@@ -301,13 +301,20 @@ def build_season_data(
 _TIEBREAKS: Dict[int, Dict[str, Tuple[int, int]]] = {}
 
 
-def ranking(points: Dict[str, float], eliminated: Sequence[str] = ()) -> List[str]:
-    """Same order as the live league table: active first, then points, wins, podiums (India wins exact ties)."""
+def ranking(points: Dict[str, float], eliminated: Any = ()) -> List[str]:
+    """Same order as the live league table: active first, later knockout, points, wins, podiums (India wins exact ties)."""
     tb = _TIEBREAKS.get(id(points), {})
+    elim_map = eliminated if isinstance(eliminated, dict) else {}
     return sorted(
         points.keys(),
-        key=lambda c: (0 if c in eliminated else 1, round(points[c], 6), tb.get(c, (0, 0))[0], tb.get(c, (0, 0))[1],
-                       c == "IN"),
+        key=lambda c: (
+            0 if c in eliminated else 1,
+            int(elim_map.get(c, 0)) if c in eliminated else 0,
+            round(points[c], 6),
+            tb.get(c, (0, 0))[0],
+            tb.get(c, (0, 0))[1],
+            c == "IN",
+        ),
         reverse=True,
     )
 
