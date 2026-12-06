@@ -732,7 +732,7 @@
   ],
   "youtube_quota": {
     "date": "2026-12-06",
-    "units_used": 3400,
+    "units_used": 5100,
     "daily_limit": 10000
   },
   "playlist_ids": {
@@ -914,6 +914,17 @@
       "end_race": 20,
       "posted_utc": "2026-11-28T00:42:03.682790+00:00",
       "duration_sec": 232.13
+    },
+    "s1_full": {
+      "video_id": "sO2laLcOk_c",
+      "url": "https://www.youtube.com/watch?v=sO2laLcOk_c",
+      "title": "Marble League Season 1 — The Full Season: All 28 Races, 16 Nations 🏆",
+      "season": 1,
+      "recap_kind": "full",
+      "start_race": 1,
+      "end_race": 28,
+      "posted_utc": "2026-12-06T17:10:09.741473+00:00",
+      "duration_sec": 635.31
     }
   }
 }
