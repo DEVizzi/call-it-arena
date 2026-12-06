@@ -635,11 +635,25 @@
       "instagram_media_id": "18105872387641816",
       "instagram_url": "https://www.instagram.com/reel/DglQPO0MsDm/",
       "dry_run": false
+    },
+    {
+      "timestamp_utc": "2026-12-06T13:44:37.921927+00:00",
+      "slot": "B",
+      "format": "marble_league",
+      "seed": "20261206-B",
+      "winner": "🇧🇩 Bangladesh",
+      "duration_sec": 40.0,
+      "file_size_mb": 6.1,
+      "youtube_title": "Wait For The Final Bounce! 😱 🇧🇩 Marble Race S1·R28",
+      "youtube_video_id": "ZvPVfx0Pac8",
+      "youtube_url": "https://www.youtube.com/shorts/ZvPVfx0Pac8",
+      "instagram_media_id": "18109807199358739",
+      "instagram_url": "https://www.instagram.com/reel/Dgm_URzMHMc/",
+      "dry_run": false
     }
   ],
   "retry_queue": [],
   "recent_title_patterns": [
-    "pattern_derby_guess",
     "pattern_lastsec",
     "pattern_quake_which",
     "pattern_nobody",
@@ -658,7 +672,8 @@
     "pattern_lead",
     "pattern_vs",
     "pattern_algo_sound",
-    "pattern_nobody"
+    "pattern_nobody",
+    "pattern_lastsec"
   ],
   "used_seeds": [
     "20261114-B",
@@ -703,7 +718,8 @@
     "20261204-A",
     "20261204-B",
     "20261205-A",
-    "20261205-B"
+    "20261205-B",
+    "20261206-B"
   ],
   "used_quiz_items": [
     "flag_TR",
@@ -714,8 +730,8 @@
     "data_coffee_per_capita"
   ],
   "youtube_quota": {
-    "date": "2026-12-05",
-    "units_used": 3400,
+    "date": "2026-12-06",
+    "units_used": 1700,
     "daily_limit": 10000
   },
   "playlist_ids": {
@@ -799,6 +815,42 @@
           "views": 325.0,
           "likes": 2.0,
           "comments": 2.0
+        }
+      }
+    },
+    {
+      "date": "2026-12-06",
+      "channel_avg_views": 331.2,
+      "format_averages": {
+        "marble_league": {
+          "posts": 8,
+          "views": 719.0,
+          "likes": 5.875,
+          "comments": 2.125
+        },
+        "downhill_derby": {
+          "posts": 2,
+          "views": 154.5,
+          "likes": 0.5,
+          "comments": 1.5
+        },
+        "sorting_race": {
+          "posts": 2,
+          "views": 122.5,
+          "likes": 0.5,
+          "comments": 1.0
+        },
+        "guess_the_year": {
+          "posts": 1,
+          "views": 258.0,
+          "likes": 2.0,
+          "comments": 1.0
+        },
+        "data_guess": {
+          "posts": 1,
+          "views": 402.0,
+          "likes": 0.0,
+          "comments": 1.0
         }
       }
     }
