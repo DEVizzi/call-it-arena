@@ -1018,7 +1018,7 @@ class RecapBuilder:
         podiums = int(row.get("podiums", 0))
         spoken = f"All hail {name}, your season {self.season} champions!"
         spoken2 = f"{pts} points, {wins} race wins, and {podiums} podium finishes all season long."
-        spoken3 = f"Pure heart, fearless speed, and unforgettable poise under pressure. Take a bow, {name}!"
+        spoken3 = f"Pure heart, fearless speed, and unforgettable poise under pressure. Take a bow, {name}, and see you in Season {self.season + 1}!"
         dur = 15.5
         rng = random.Random(self.season)
         confetti = [(rng.uniform(0, W), rng.uniform(-H, 0), rng.uniform(140, 320), rng.choice(

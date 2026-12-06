@@ -435,68 +435,101 @@ def _pendulum_gauntlet(space, rng, n, r, intensity) -> ArenaConfig:
 
 def _mega_gauntlet(space, rng, n, r, intensity) -> ArenaConfig:
     """
-    GRAND FINAL ONLY — expanded epic obstacle course built for the championship:
-      1) counter-rotating outer ring + inner deflector ring + twin-blade hyper-spinner + perimeter bumpers,
-      2) staggered pinball kicker peg matrix + 7 counter-rotating windmills across two tiers,
-      3) twin out-of-phase swinging pendulum smashers guarding the golden hourglass choke.
+    GRAND FINAL ONLY — massive double-density obstacle gauntlet built for the championship:
+      1) geared outer crown ring + counter-spinning inner ring + cross-spinner + 16 chamber/perimeter bumpers,
+      2) 3-tier staggered pinball peg matrix (18 pegs) + 11 counter-rotating windmills across 3 tiers,
+      3) 3 out-of-phase swinging pendulum smashers + dual slalom shelves + golden hourglass choke.
     """
     kit = ArenaKit(space)
     _box_walls(kit)
     rc = (ARENA_CX, 608.0)
     speed, gap = _ring_params(rng, intensity)
 
-    # Stage 1: Outer crown ring + inner chaos ring + dual cross-spinner + perimeter pinball bumpers
-    kit.add_kinematic("mega_outer", rc, angular_velocity=speed * 0.85, angle=GAP_UP)
-    kit.ring(224.0, gap * 0.90, (255, 210, 60), "mega_outer", thickness=11.0)
-    kit.add_kinematic("mega_inner", rc, angular_velocity=-speed * 1.25, angle=GAP_UP + math.pi)
+    # Stage 1: Geared outer crown ring + inner chaos ring + dual cross-spinner + inner & perimeter bumpers
+    kit.add_kinematic("mega_outer", rc, angular_velocity=speed * 0.82, angle=GAP_UP)
+    kit.ring(228.0, gap * 0.90, (255, 210, 60), "mega_outer", thickness=11.0)
+    # 6 radial gear teeth inside the outer ring for extra ricochets
+    span = 360.0 - gap * 0.90
+    for ti in range(6):
+        a = math.radians((gap * 0.90) / 2.0 + span * (ti + 0.5) / 6)
+        kit.seg(
+            (math.cos(a) * 224.0, math.sin(a) * 224.0),
+            (math.cos(a) * 198.0, math.sin(a) * 198.0),
+            7.0, (255, 210, 60), "mega_outer", elasticity=0.9,
+        )
+    kit.add_kinematic("mega_inner", rc, angular_velocity=-speed * 1.28, angle=GAP_UP + math.pi)
     kit.ring(104.0, max(58.0, gap * 1.15), CYAN, "mega_inner", thickness=8.0)
-    kit.add_kinematic("mega_spinner", rc, angular_velocity=-speed * 1.65)
+    kit.add_kinematic("mega_spinner", rc, angular_velocity=-speed * 1.75)
     kit.seg((-74, 0), (74, 0), 9.0, PINK, "mega_spinner", elasticity=0.95)
     kit.seg((0, -56), (0, 56), 8.0, PINK, "mega_spinner", elasticity=0.95)
 
-    for px, py in ((150.0, 480.0), (930.0, 480.0), (140.0, 640.0), (940.0, 640.0), (205.0, 790.0), (875.0, 790.0)):
-        kit.circle((px, py), 14.0, (255, 210, 60), elasticity=1.02)
+    # 6 static micro-bumpers inside the outer chamber (passed to avoid list for clean spawn)
+    avoid: List[Tuple[float, float, float]] = []
+    for i in range(6):
+        ang = i * (2.0 * math.pi / 6.0) + 0.25
+        bp = (rc[0] + math.cos(ang) * 158.0, rc[1] + math.sin(ang) * 158.0)
+        kit.circle(bp, 10.0, LIME, elasticity=1.05)
+        avoid.append((bp[0], bp[1], 10.0))
 
-    # Stage 2: Tiered pinball pegs + 7 counter-rotating windmills
-    for px, py in ((220.0, 852.0), (380.0, 856.0), (540.0, 848.0), (700.0, 856.0), (860.0, 852.0)):
-        kit.circle((px, py), 13.0, ACCENT_RED, elasticity=1.04)
+    # 10 outer perimeter pinball bumpers around the ring
+    for px, py in (
+        (145.0, 440.0), (935.0, 440.0),
+        (125.0, 560.0), (955.0, 560.0),
+        (145.0, 680.0), (935.0, 680.0),
+        (215.0, 775.0), (865.0, 775.0),
+        (330.0, 818.0), (750.0, 818.0),
+    ):
+        kit.circle((px, py), 13.0, (255, 210, 60), elasticity=1.04)
 
-    base = rng.uniform(1.8, 2.4) * rng.choice([-1.0, 1.0])
+    # Stage 2: 3-tier Plinko peg matrix (18 pegs) + 11 counter-rotating windmills across 3 tiers
+    for px, py in ((165.0, 846.0), (305.0, 854.0), (450.0, 844.0), (630.0, 844.0), (775.0, 854.0), (915.0, 846.0)):
+        kit.circle((px, py), 12.0, ACCENT_RED, elasticity=1.05)
+
+    base = rng.uniform(1.85, 2.45) * rng.choice([-1.0, 1.0])
     mill_coords = [
-        (180.0, 935.0), (420.0, 935.0), (660.0, 935.0), (900.0, 935.0),
-        (265.0, 1085.0), (540.0, 1085.0), (815.0, 1085.0),
+        (175.0, 908.0), (418.0, 912.0), (662.0, 912.0), (905.0, 908.0),
+        (235.0, 1018.0), (445.0, 1022.0), (635.0, 1022.0), (845.0, 1018.0),
+        (275.0, 1118.0), (540.0, 1122.0), (805.0, 1118.0),
     ]
     for i, (x, y) in enumerate(mill_coords):
         key = f"mega_mill{i}"
         kit.add_kinematic(key, (x, y), angular_velocity=base * (1 if i % 2 == 0 else -1))
-        col = CYAN if i % 2 == 0 else LIME
-        arm = 62.0 if i < 4 else 66.0
-        kit.seg((-arm, 0), (arm, 0), 8.0, col, key, elasticity=0.78)
-        kit.seg((0, -arm), (0, arm), 8.0, col, key, elasticity=0.78)
+        col = CYAN if i % 3 == 0 else (LIME if i % 3 == 1 else PURPLE)
+        arm = 54.0 if i < 8 else 58.0
+        kit.seg((-arm, 0), (arm, 0), 7.5, col, key, elasticity=0.80)
+        kit.seg((0, -arm), (0, arm), 7.5, col, key, elasticity=0.80)
 
-    for px, py in ((300.0, 1012.0), (540.0, 1008.0), (780.0, 1012.0)):
-        kit.circle((px, py), 13.0, ACCENT_YELLOW, elasticity=1.04)
+    for px, py in (
+        (150.0, 964.0), (315.0, 966.0), (540.0, 962.0), (765.0, 966.0), (930.0, 964.0),
+        (165.0, 1072.0), (390.0, 1074.0), (690.0, 1074.0), (915.0, 1072.0),
+        (205.0, 1152.0), (430.0, 1158.0), (650.0, 1158.0),
+    ):
+        kit.circle((px, py), 11.0, ACCENT_YELLOW, elasticity=1.05)
 
-    # Stage 3: Twin swinging pendulums guarding the golden hourglass choke
-    pend_omega = rng.uniform(2.1, 2.7)
-    for idx, px in enumerate((385.0, 695.0)):
+    # Stage 3: 3 out-of-phase swinging pendulums + dual slalom shelves + golden hourglass choke
+    pend_omega = rng.uniform(2.2, 2.8)
+    for idx, (px, py) in enumerate(((295.0, 1156.0), (540.0, 1164.0), (785.0, 1156.0))):
         key = f"mega_pend{idx}"
-        phase = idx * math.pi + rng.uniform(0.0, 0.8)
-        amp = 0.72
-        kit.add_kinematic(key, (px, 1135.0), angle=amp * math.sin(phase),
+        phase = idx * (2.0 * math.pi / 3.0) + rng.uniform(0.0, 0.7)
+        amp = 0.68
+        kit.add_kinematic(key, (px, py), angle=amp * math.sin(phase),
                           driver=oscillating_driver(amp, pend_omega, phase))
-        kit.seg((0, 0), (0, 78.0), 5.0, STEEL, key, elasticity=0.65)
-        kit.circle((0, 78.0), 16.0, PINK, key, elasticity=0.98)
+        kit.seg((0, 0), (0, 66.0), 5.0, STEEL, key, elasticity=0.68)
+        kit.circle((0, 66.0), 14.0, PINK, key, elasticity=0.98)
 
-    neck = rng.uniform(132.0, 148.0)
-    kit.seg((WALL_L, 1195.0), (540.0 - neck / 2, 1276.0), 8.0, (255, 210, 60), elasticity=0.4, friction=0.05)
-    kit.seg((WALL_R, 1195.0), (540.0 + neck / 2, 1276.0), 8.0, (255, 210, 60), elasticity=0.4, friction=0.05)
+    # Dual slalom deflectors feeding into the final golden hourglass choke
+    kit.seg((WALL_L, 1178.0), (265.0, 1216.0), 7.5, ACCENT_BLUE, elasticity=0.5, friction=0.05)
+    kit.seg((WALL_R, 1178.0), (815.0, 1216.0), 7.5, ACCENT_BLUE, elasticity=0.5, friction=0.05)
+
+    neck = rng.uniform(130.0, 146.0)
+    kit.seg((WALL_L, 1222.0), (540.0 - neck / 2, 1280.0), 8.0, (255, 210, 60), elasticity=0.4, friction=0.05)
+    kit.seg((WALL_R, 1222.0), (540.0 + neck / 2, 1280.0), 8.0, (255, 210, 60), elasticity=0.4, friction=0.05)
     return ArenaConfig(
         "mega_gauntlet", "Mega Gauntlet", "GRAND FINAL: MEGA RACE!",
-        "Rings, bumpers, windmills, pendulums, hourglass. Who wins the Grand Final?", "line", kit,
-        _annulus_spawn(rng, n, r, 138.0, 186.0, center=rc), (0.0, 480.0 * intensity),
+        "Geared rings, 18 bumpers, 11 windmills, 3 pendulums, hourglass. Who wins the Grand Final?", "line", kit,
+        _annulus_spawn(rng, n, r, 138.0, 184.0, avoid=avoid, center=rc), (0.0, 480.0 * intensity),
         spawn_velocity=(-165.0, 165.0, -155.0, 95.0),
-        marble_elasticity=0.64, marble_friction=0.10, bg_style="lanes", finish_word="FINISHED",
+        marble_elasticity=0.65, marble_friction=0.10, bg_style="lanes", finish_word="FINISHED",
     )
 
 

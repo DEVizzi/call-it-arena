@@ -120,12 +120,12 @@ OUTRO_START_SEC = 24.2
 
 PHYSICS_SUBSTEPS = 4
 
-# Grand Final (race 28) MEGA RACE timeline: max 59s Shorts cap, cuts right when winner finishes + grand victor showcase
-MEGA_TOTAL_DURATION = 59.0
-MEGA_COUNTDOWN_START_SEC = 39.0
-MEGA_REVEAL_START_SEC = 42.0
-MEGA_STANDINGS_PAGE_SEC = 45.8
-MEGA_OUTRO_START_SEC = 55.2
+# Grand Final (race 28) MEGA RACE timeline: lengthy 88s epic finale (fits Shorts <=3m & Reels <=90s)
+MEGA_TOTAL_DURATION = 88.0
+MEGA_COUNTDOWN_START_SEC = 65.0
+MEGA_REVEAL_START_SEC = 68.0
+MEGA_STANDINGS_PAGE_SEC = 72.5
+MEGA_OUTRO_START_SEC = 83.0
 GRAND_FINAL_POINTS_MULTIPLIER = 3
 
 
@@ -140,7 +140,7 @@ class RacePacing:
 
 
 REGULAR_PACING = RacePacing()
-MEGA_PACING = RacePacing(sim_until=MEGA_REVEAL_START_SEC, t1_lo=16.0, t1_hi=36.0, early_cut=14.0)
+MEGA_PACING = RacePacing(sim_until=MEGA_REVEAL_START_SEC, t1_lo=30.0, t1_hi=62.0, early_cut=26.0)
 
 
 def load_league_state(path: Path = LEAGUE_STATE_FILE) -> Dict[str, Any]:
@@ -925,8 +925,8 @@ def _draw_champion_card(
         draw_centered_text(draw, f"{next_theme.edition_name} ARENA STARTS TOMORROW!", cx, 1454,
                            get_font(36, title=True), fill=TEXT_WHITE)
     else:
-        draw_centered_text(draw, f"SEASON {season + 1} STARTS TOMORROW — ALL 16 COUNTRIES BACK AT 0", cx, max(row_y + 18, 1396),
-                           get_font(28, bold=True), fill=ACCENT_YELLOW)
+        draw_centered_text(draw, f"SEE YOU IN SEASON {season + 1} TOMORROW — NEW {next_theme.edition_name} LOOK!", cx, max(row_y + 18, 1396),
+                           get_font(26, bold=True), fill=ACCENT_YELLOW)
     return frame
 
 
@@ -1096,12 +1096,12 @@ def generate_marble_league_video(
     podium_codes = full_finish_order[:5]
 
     # Finish the Grand Final race cleanly once we have a winner (no dead-air bounce after victory),
-    # devoting all remaining time up to 59.0s to the Grand Champion celebration & tribute.
+    # devoting all remaining time up to 88.0s to the Grand Champion celebration & Season N+1 sendoff.
     if is_grand_final and winner_code in sim.finish_times:
         t_win = float(sim.finish_times[winner_code])
-        reveal_start_sec = round(min(MEGA_REVEAL_START_SEC, max(20.0, t_win + 2.4)), 1)
-        countdown_start_sec = round(max(13.5, reveal_start_sec - 3.0), 1)
-        standings_page_sec = round(reveal_start_sec + 3.8, 1)
+        reveal_start_sec = round(min(MEGA_REVEAL_START_SEC, max(28.0, t_win + 2.8)), 1)
+        countdown_start_sec = round(max(20.0, reveal_start_sec - 3.0), 1)
+        standings_page_sec = round(reveal_start_sec + 4.2, 1)
 
     # v2: score + decide the elimination from the replayed log (lowest CUMULATIVE total, not last in this race)
     rec = league_rules.record_game(state, race_num, stage_name, full_finish_order, LEAGUE_COUNTRY_CODES,
@@ -1263,6 +1263,11 @@ def generate_marble_league_video(
         hook_spoken = f"Season {season} Grand Final! One mega gauntlet. The winner is champion!"
         reveal_spoken = (f"{winner_meta['name']} wins the Grand Final! {standings[0]['name']} is the "
                          f"Season {season} champion!")
+    outro_spoken = (
+        f"Congratulations {standings[0]['name']}! See you in Season {next_season} tomorrow with a brand new look!"
+        if is_grand_final
+        else "Comment your pick for the next one!"
+    )
     voice_cues = build_standard_voice_cues(
         hook_text=hook_spoken,
         countdown_time=countdown_start_sec,
@@ -1270,6 +1275,7 @@ def generate_marble_league_video(
         reveal_text=reveal_spoken,
         outro_time=outro_start_sec,
         output_dir=output_dir / "tts_cache",
+        outro_text=outro_spoken,
     )
 
     # Live commentary: spoiler-safe hype lines before the countdown + table context after the reveal

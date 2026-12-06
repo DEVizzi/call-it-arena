@@ -158,20 +158,21 @@ def build_standard_voice_cues(
     reveal_text: str,
     outro_time: float,
     output_dir: Path,
+    outro_text: str = "Comment your pick for the next one!",
 ) -> List[VoiceCue]:
     """
     Synthesizes the 4 signature Call It Arena spoken cues & burned-in caption timings:
     1. Hook (0.15s): e.g. "Which country escapes the ring first?"
     2. Countdown prompt (countdown_time): "Three, two, one... lock in your guess!"
     3. Reveal (reveal_time): e.g. "India takes the win!"
-    4. Outro (outro_time): "Comment your pick for the next one!"
+    4. Outro (outro_time): custom outro or "Comment your pick for the next one!"
     """
     cues: List[VoiceCue] = []
     schedule_items = [
         (0.15, hook_text),
         (max(2.5, countdown_time), "Three, two, one! Lock in your guess!"),
         (max(4.0, reveal_time), reveal_text),
-        (max(5.5, outro_time), "Comment your pick for the next one!"),
+        (max(5.5, outro_time), outro_text),
     ]
     for ts, phrase in schedule_items:
         wav_path, dur = synthesize_phrase(phrase, output_dir=output_dir)

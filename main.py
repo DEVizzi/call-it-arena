@@ -388,7 +388,8 @@ def run_pipeline(
                 arena_variant=arena_variant,
             )
             video_path = Path(gen_meta["video_path"])
-            validation = validate_video_package(video_path, gen_meta)
+            max_dur = 180.0 if gen_meta.get("is_grand_final") else 60.0
+            validation = validate_video_package(video_path, gen_meta, max_duration=max_dur)
             if validation.ok:
                 chosen_format = attempt_fmt
                 logger.info(
