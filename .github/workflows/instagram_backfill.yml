@@ -1,14 +1,6 @@
 name: Instagram Backfill (YouTube-only Marble Races)
 
 on:
-  schedule:
-    # 5:00 AM IST (Dec 6) = 23:30 UTC (Dec 5) -> S1 R24 (20261202-B)
-    - cron: "30 23 * * *"
-    # 10:00 AM IST (Dec 6) = 04:30 UTC (Dec 6) -> S1 R25 (20261203-B)
-    - cron: "30 4 * * *"
-    # 2:30 PM IST (Dec 6) = 09:00 UTC (Dec 6) -> S1 R26 (20261204-B)
-    - cron: "0 9 * * *"
-
   workflow_dispatch:
     inputs:
       seed:
