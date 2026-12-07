@@ -665,11 +665,25 @@
       "instagram_media_id": "18023342519951173",
       "instagram_url": "https://www.instagram.com/reel/DgoYhBEBI5X/",
       "dry_run": false
+    },
+    {
+      "timestamp_utc": "2026-12-07T13:43:46.771141+00:00",
+      "slot": "B",
+      "format": "marble_league",
+      "seed": "20261207-B",
+      "winner": "🇹🇷 Turkey",
+      "duration_sec": 26.0,
+      "file_size_mb": 5.066,
+      "youtube_title": "Which Country Wins S2·R1? 🇮🇳🇺🇸 Marble Race",
+      "youtube_video_id": "RpNtcMMnVm4",
+      "youtube_url": "https://www.youtube.com/shorts/RpNtcMMnVm4",
+      "instagram_media_id": "18085839647735411",
+      "instagram_url": "https://www.instagram.com/reel/DgpkDXPBK_A/",
+      "dry_run": false
     }
   ],
   "retry_queue": [],
   "recent_title_patterns": [
-    "pattern_quake_which",
     "pattern_nobody",
     "pattern_year_lock",
     "pattern_pick",
@@ -688,7 +702,8 @@
     "pattern_algo_sound",
     "pattern_nobody",
     "pattern_lastsec",
-    "pattern_can_in"
+    "pattern_can_in",
+    "pattern_pick"
   ],
   "used_seeds": [
     "20261114-B",
@@ -736,7 +751,8 @@
     "20261205-B",
     "20261206-B",
     "20261206-B-2",
-    "20261207-A"
+    "20261207-A",
+    "20261207-B"
   ],
   "used_quiz_items": [
     "flag_TR",
@@ -749,7 +765,7 @@
   ],
   "youtube_quota": {
     "date": "2026-12-07",
-    "units_used": 1700,
+    "units_used": 3451,
     "daily_limit": 10000
   },
   "playlist_ids": {
@@ -761,7 +777,8 @@
     "Guess The Year History Quiz": "PLQaOHRk7lQi8",
     "Plinko Bucket Drop": "PLeNk6e9YxmVM",
     "Downhill Derby (Physics Cars)": "PLT2ITvQFPLyI",
-    "Tower Defence Season": "PLRGDY6d0sZn0"
+    "Tower Defence Season": "PLRGDY6d0sZn0",
+    "Marble League Season 2": "PLJqZuwm2vtZY"
   },
   "weekly_analytics_history": [
     {
