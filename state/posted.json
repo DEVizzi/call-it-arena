@@ -680,11 +680,25 @@
       "instagram_media_id": "18085839647735411",
       "instagram_url": "https://www.instagram.com/reel/DgpkDXPBK_A/",
       "dry_run": false
+    },
+    {
+      "timestamp_utc": "2026-12-08T02:43:20.340617+00:00",
+      "slot": "A",
+      "format": "sorting_race",
+      "seed": "20261208-A",
+      "winner": "HeapSort (422 ops)",
+      "duration_sec": 22.0,
+      "file_size_mb": 1.162,
+      "youtube_title": "Which Algorithm Sorts Fastest? 🚀 Sorting Race",
+      "youtube_video_id": "2gWSFPVK4M8",
+      "youtube_url": "https://www.youtube.com/shorts/2gWSFPVK4M8",
+      "instagram_media_id": "18122512556083309",
+      "instagram_url": "https://www.instagram.com/reel/Dgq9QJyBOii/",
+      "dry_run": false
     }
   ],
   "retry_queue": [],
   "recent_title_patterns": [
-    "pattern_nobody",
     "pattern_year_lock",
     "pattern_pick",
     "pattern_bucket_pick",
@@ -703,7 +717,8 @@
     "pattern_nobody",
     "pattern_lastsec",
     "pattern_can_in",
-    "pattern_pick"
+    "pattern_pick",
+    "pattern_algo_speed"
   ],
   "used_seeds": [
     "20261114-B",
@@ -752,7 +767,8 @@
     "20261206-B",
     "20261206-B-2",
     "20261207-A",
-    "20261207-B"
+    "20261207-B",
+    "20261208-A"
   ],
   "used_quiz_items": [
     "flag_TR",
@@ -764,8 +780,8 @@
     "data_rail_network_km"
   ],
   "youtube_quota": {
-    "date": "2026-12-07",
-    "units_used": 3451,
+    "date": "2026-12-08",
+    "units_used": 1700,
     "daily_limit": 10000
   },
   "playlist_ids": {
