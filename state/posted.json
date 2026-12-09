@@ -710,11 +710,25 @@
       "instagram_media_id": "18655632526061075",
       "instagram_url": "https://www.instagram.com/reel/DgsIz_jIV4c/",
       "dry_run": false
+    },
+    {
+      "timestamp_utc": "2026-12-09T02:43:21.352036+00:00",
+      "slot": "A",
+      "format": "downhill_derby",
+      "seed": "20261209-A",
+      "winner": "Car C (Tank)",
+      "duration_sec": 24.0,
+      "file_size_mb": 3.15,
+      "youtube_title": "Wait For The Photo Finish! 😱 Gravity Car Race",
+      "youtube_video_id": "RyBo99jo2Jg",
+      "youtube_url": "https://www.youtube.com/shorts/RyBo99jo2Jg",
+      "instagram_media_id": "17960105217316982",
+      "instagram_url": "https://www.instagram.com/reel/DgtiDt_J572/",
+      "dry_run": false
     }
   ],
   "retry_queue": [],
   "recent_title_patterns": [
-    "pattern_pick",
     "pattern_bucket_pick",
     "pattern_lastsec",
     "pattern_derby_which",
@@ -733,7 +747,8 @@
     "pattern_can_in",
     "pattern_pick",
     "pattern_algo_speed",
-    "pattern_escape"
+    "pattern_escape",
+    "pattern_derby_wait"
   ],
   "used_seeds": [
     "20261114-B",
@@ -784,7 +799,8 @@
     "20261207-A",
     "20261207-B",
     "20261208-A",
-    "20261208-B"
+    "20261208-B",
+    "20261209-A"
   ],
   "used_quiz_items": [
     "flag_TR",
@@ -796,8 +812,8 @@
     "data_rail_network_km"
   ],
   "youtube_quota": {
-    "date": "2026-12-08",
-    "units_used": 3400,
+    "date": "2026-12-09",
+    "units_used": 1700,
     "daily_limit": 10000
   },
   "playlist_ids": {
