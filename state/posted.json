@@ -770,11 +770,25 @@
       "instagram_media_id": "17972725949983717",
       "instagram_url": "https://www.instagram.com/reel/DgxTqEPPUu0/",
       "dry_run": false
+    },
+    {
+      "timestamp_utc": "2026-12-11T02:43:44.369044+00:00",
+      "slot": "A",
+      "format": "tower_quake",
+      "seed": "20261211-A",
+      "winner": "Twin Towers (survived the Bomb Blitz)",
+      "duration_sec": 24.0,
+      "file_size_mb": 2.271,
+      "youtube_title": "Which Tower Survives The Bomb Blitz? 🏗️ Tower Defence",
+      "youtube_video_id": "amev3iA58Ik",
+      "youtube_url": "https://www.youtube.com/shorts/amev3iA58Ik",
+      "instagram_media_id": "18104105771555745",
+      "instagram_url": "https://www.instagram.com/reel/DgyrsdJhvjN/",
+      "dry_run": false
     }
   ],
   "retry_queue": [],
   "recent_title_patterns": [
-    "pattern_vs",
     "pattern_algo_win",
     "pattern_nobody",
     "pattern_derby_guess",
@@ -793,7 +807,8 @@
     "pattern_derby_wait",
     "pattern_vs",
     "pattern_can_in",
-    "pattern_lastsec"
+    "pattern_lastsec",
+    "pattern_quake_which"
   ],
   "used_seeds": [
     "20261114-B",
@@ -848,7 +863,8 @@
     "20261209-A",
     "20261209-B",
     "20261210-A",
-    "20261210-B"
+    "20261210-B",
+    "20261211-A"
   ],
   "used_quiz_items": [
     "flag_TR",
@@ -861,8 +877,8 @@
     "data_gold_reserves_tonnes"
   ],
   "youtube_quota": {
-    "date": "2026-12-10",
-    "units_used": 3400,
+    "date": "2026-12-11",
+    "units_used": 1700,
     "daily_limit": 10000
   },
   "playlist_ids": {
