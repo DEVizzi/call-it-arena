@@ -815,11 +815,25 @@
       "instagram_media_id": "18087399626572398",
       "instagram_url": "https://www.instagram.com/reel/Dg1QbgMshCZ/",
       "dry_run": false
+    },
+    {
+      "timestamp_utc": "2026-12-12T13:43:49.084540+00:00",
+      "slot": "B",
+      "format": "marble_league",
+      "seed": "20261212-B",
+      "winner": "🇯🇵 Japan",
+      "duration_sec": 26.0,
+      "file_size_mb": 3.348,
+      "youtube_title": "Can India Escape First? 🇮🇳 Marble Race S2·R6",
+      "youtube_video_id": "FcfYBxYG7KA",
+      "youtube_url": "https://www.youtube.com/shorts/FcfYBxYG7KA",
+      "instagram_media_id": "18205260973384629",
+      "instagram_url": "https://www.instagram.com/reel/Dg2cCM6yz-U/",
+      "dry_run": false
     }
   ],
   "retry_queue": [],
   "recent_title_patterns": [
-    "pattern_derby_guess",
     "pattern_lastsec",
     "pattern_year_wait",
     "pattern_pick",
@@ -838,7 +852,8 @@
     "pattern_lastsec",
     "pattern_quake_which",
     "pattern_nobody",
-    "pattern_geo"
+    "pattern_geo",
+    "pattern_escape"
   ],
   "used_seeds": [
     "20261114-B",
@@ -896,7 +911,8 @@
     "20261210-B",
     "20261211-A",
     "20261211-B",
-    "20261212-A"
+    "20261212-A",
+    "20261212-B"
   ],
   "used_quiz_items": [
     "flag_TR",
@@ -910,7 +926,7 @@
   ],
   "youtube_quota": {
     "date": "2026-12-12",
-    "units_used": 1700,
+    "units_used": 3400,
     "daily_limit": 10000
   },
   "playlist_ids": {
