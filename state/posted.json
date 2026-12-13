@@ -845,74 +845,25 @@
       "instagram_media_id": "",
       "instagram_url": "",
       "dry_run": false
-    }
-  ],
-  "retry_queue": [
+    },
     {
-      "platform": "instagram",
-      "format": "guess_the_year",
-      "seed": "20261213-A",
-      "seo_package": {
-        "pattern_id": "pattern_year_wait",
-        "youtube": {
-          "title": "Which Year Changed History Here? 🌍 History Quiz",
-          "description": "Call it before the reveal! 👇 Every bounce is 100% physics-driven.\nLock your pick before the 3-2-1 countdown hits zero!\n\n💬 Did you lock in 1981 (B) before the reveal? ⏳ How many years off was your first guess? 👇\n\n🎲 Race seed: 20261213-A\n🏆 Season Standings & Playlist: https://www.youtube.com/@callitarena/playlists\n\n#shorts #historyquiz #guesstheyear",
-          "tags": [
-            "guess the year",
-            "history quiz",
-            "on this day",
-            "historical trivia",
-            "world history",
-            "time travel quiz",
-            "vintage history",
-            "call it arena",
-            "history challenge",
-            "trivia game",
-            "educational quiz",
-            "what year"
-          ],
-          "categoryId": "24",
-          "selfDeclaredMadeForKids": false,
-          "containsSyntheticMedia": false,
-          "localizations": {
-            "hi": {
-              "title": "रिवील से पहले सही जवाब बताएं! 🎯 Call It Arena History Quiz",
-              "description": "काउंटडाउन खत्म होने से पहले अपना जवाब लॉक करें! 👇\nRace seed: 20261213-A\n#shorts #quiz #callitarena"
-            },
-            "pt": {
-              "title": "Acerte Antes da Revelação! 🎯 Desafio Call It Arena",
-              "description": "Comente sua resposta antes do fim da contagem! 👇\nRace seed: 20261213-A\n#shorts #quiz #callitarena"
-            },
-            "es": {
-              "title": "¡Adivina Antes de la Revelación! 🎯 Call It Arena",
-              "description": "¡Comenta tu respuesta antes de que termine la cuenta regresiva! 👇\nRace seed: 20261213-A\n#shorts #quiz #callitarena"
-            },
-            "id": {
-              "title": "Tebak Sebelum Reveal! 🎯 Tantangan Call It Arena",
-              "description": "Kunci jawabanmu di komentar sebelum hitungan mundur habis! 👇\nRace seed: 20261213-A\n#shorts #quiz #callitarena"
-            }
-          }
-        },
-        "instagram": {
-          "caption": "Call it before the reveal. 👇 Can you lock in the winner before the 3-2-1 countdown?\n\nDid you lock in 1981 (B) before the reveal? ⏳ How many years off was your first guess? 👇\nSeed: 20261213-A • Follow @callitarena for 2x daily arena battles!\n\n#guesstheyear #onthisday #historyfacts #triviachallenge #worldhistory",
-          "share_to_feed": true,
-          "thumb_offset_ms": 16500,
-          "hashtags": [
-            "#guesstheyear",
-            "#onthisday",
-            "#historyfacts",
-            "#triviachallenge",
-            "#worldhistory"
-          ]
-        },
-        "first_comment": "Did you lock in 1981 (B) before the reveal? ⏳ How many years off was your first guess? 👇"
-      },
-      "attempts": 1,
-      "last_error": "Failed to initialize IG Reels container: {'error': {'message': 'Error validating access token: The session has been invalidated because the user changed their password or Facebook has changed the session for security reasons.', 'code': 190, 'type': 'OAuthException', 'error_subcode': 460, 'fbtrace_id': 'A5Wk-ecaE4JTH4miMeU6hki'}}"
+      "timestamp_utc": "2026-12-13T13:44:51.794705+00:00",
+      "slot": "B",
+      "format": "marble_league",
+      "seed": "20261213-B",
+      "winner": "🇬🇧 UK",
+      "duration_sec": 26.0,
+      "file_size_mb": 3.0,
+      "youtube_title": "Which Country Wins S2·R7? 🇮🇳🇮🇩 Marble Race",
+      "youtube_video_id": "OT5N5fsviKM",
+      "youtube_url": "https://www.youtube.com/shorts/OT5N5fsviKM",
+      "instagram_media_id": "18145002613628370",
+      "instagram_url": "https://www.instagram.com/reel/Dg5A8t5BVFH/",
+      "dry_run": false
     }
   ],
+  "retry_queue": [],
   "recent_title_patterns": [
-    "pattern_year_wait",
     "pattern_pick",
     "pattern_lead",
     "pattern_vs",
@@ -931,7 +882,8 @@
     "pattern_nobody",
     "pattern_geo",
     "pattern_escape",
-    "pattern_year_wait"
+    "pattern_year_wait",
+    "pattern_pick"
   ],
   "used_seeds": [
     "20261114-B",
@@ -991,7 +943,8 @@
     "20261211-B",
     "20261212-A",
     "20261212-B",
-    "20261213-A"
+    "20261213-A",
+    "20261213-B"
   ],
   "used_quiz_items": [
     "flag_TR",
@@ -1006,7 +959,7 @@
   ],
   "youtube_quota": {
     "date": "2026-12-13",
-    "units_used": 1700,
+    "units_used": 3400,
     "daily_limit": 10000
   },
   "playlist_ids": {
@@ -1162,6 +1115,54 @@
           "posts": 1,
           "views": 402.0,
           "likes": 0.0,
+          "comments": 1.0
+        }
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "channel_avg_views": 393.68,
+      "format_averages": {
+        "data_guess": {
+          "posts": 2,
+          "views": 445.5,
+          "likes": 1.5,
+          "comments": 2.0
+        },
+        "marble_league": {
+          "posts": 7,
+          "views": 572.2857142857143,
+          "likes": 5.0,
+          "comments": 2.142857142857143
+        },
+        "sorting_race": {
+          "posts": 1,
+          "views": 161.0,
+          "likes": 2.0,
+          "comments": 2.0
+        },
+        "downhill_derby": {
+          "posts": 1,
+          "views": 5.0,
+          "likes": 0.0,
+          "comments": 2.0
+        },
+        "tower_quake": {
+          "posts": 1,
+          "views": 154.0,
+          "likes": 0.0,
+          "comments": 2.0
+        },
+        "flag_quiz": {
+          "posts": 1,
+          "views": 1074.0,
+          "likes": 11.0,
+          "comments": 3.0
+        },
+        "guess_the_year": {
+          "posts": 1,
+          "views": 344.0,
+          "likes": 3.0,
           "comments": 1.0
         }
       }
