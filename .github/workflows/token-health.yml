@@ -1,4 +1,4 @@
-name: Publish Token Health (YouTube & Instagram)
+name: Token Health
 
 # Checks YouTube OAuth and Instagram Graph API tokens every day ~1 h before each posting slot and opens (or updates)
 # a GitHub Issue the moment a token is rejected, so a dead token is caught before a Short silently misses publishing.
