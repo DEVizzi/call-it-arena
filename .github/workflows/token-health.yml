@@ -1,7 +1,7 @@
-name: YouTube Token Health
+name: Publish Token Health (YouTube & Instagram)
 
-# Checks the YouTube refresh token every day ~1 h before each posting slot and opens (or updates) a GitHub Issue the
-# moment Google rejects it, so a dead token is caught before a Short silently misses YouTube.
+# Checks YouTube OAuth and Instagram Graph API tokens every day ~1 h before each posting slot and opens (or updates)
+# a GitHub Issue the moment a token is rejected, so a dead token is caught before a Short silently misses publishing.
 on:
   schedule:
     - cron: "40 1 * * *"     # ~1 h before Slot A (02:42 UTC)
@@ -14,6 +14,7 @@ permissions:
 
 jobs:
   check:
+    name: YouTube Token Health
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
@@ -35,7 +36,6 @@ jobs:
         if: always()
         run: |
           if grep -q "YT OAUTH: OK" result.txt; then
-            # token healthy: close any open alert
             for n in $(gh issue list --label youtube-token --state open --json number -q '.[].number'); do
               gh issue close "$n" --comment "Token healthy again: $(cat result.txt)"
             done
@@ -49,4 +49,93 @@ jobs:
           OPEN=$(gh issue list --label youtube-token --state open --json number -q '.[0].number')
           if [ -n "$OPEN" ]; then gh issue comment "$OPEN" --body "$BODY"; else
             gh issue create --title "YouTube token is dead - Shorts are NOT reaching YouTube" --label youtube-token --body "$BODY"; fi
+          exit 1
+
+  check-instagram:
+    name: Instagram Token Health
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify Instagram Graph API token
+        id: ig_chk
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_BUSINESS_ACCOUNT_ID: ${{ secrets.IG_BUSINESS_ACCOUNT_ID }}
+        run: |
+          python3 - <<'PY' | tee ig_result.txt
+          import datetime, json, os, re, sys, urllib.error, urllib.parse, urllib.request
+
+          tok = (os.environ.get("IG_ACCESS_TOKEN") or "").strip()
+          ig_id = (os.environ.get("IG_USER_ID") or os.environ.get("IG_BUSINESS_ACCOUNT_ID") or "").strip()
+          secrets = [tok] if len(tok) >= 6 else []
+
+          def redact(t):
+              s = str(t)
+              for sec in secrets:
+                  s = s.replace(sec, "***REDACTED***")
+              return s
+
+          def http_json(url):
+              req = urllib.request.Request(url, headers={"Authorization": f"Bearer {tok}", "User-Agent": "TokenHealthCheck/1.0"})
+              try:
+                  with urllib.request.urlopen(req, timeout=25) as r:
+                      return r.status, json.loads(r.read().decode("utf-8", errors="replace") or "{}")
+              except urllib.error.HTTPError as e:
+                  b = e.read().decode("utf-8", errors="replace")
+                  try:
+                      return e.code, json.loads(b)
+                  except Exception:
+                      return e.code, {"raw": redact(b[:200])}
+
+          if not (tok and ig_id) or not re.fullmatch(r"\d{5,32}", ig_id):
+              print("IG OAUTH: FAIL - IG_ACCESS_TOKEN or numeric IG_USER_ID missing/invalid")
+              sys.exit(1)
+
+          base = "https://graph.instagram.com/v21.0" if tok.startswith("IG") else "https://graph.facebook.com/v21.0"
+          if tok.startswith("IG"):
+              c, d = http_json(f"{base}/me?fields=id,username")
+              if c == 200 and d.get("id"):
+                  print(f"IG OAUTH: OK - @{d.get('username', '?')} (id={d.get('id')})")
+                  sys.exit(0)
+              print(f"IG OAUTH: FAIL - HTTP {c}: {redact(d)}")
+              sys.exit(1)
+
+          expiry_note = "expiry=unknown"
+          dc, dd = http_json(f"{base}/debug_token?" + urllib.parse.urlencode({"input_token": tok}))
+          if dc == 200 and isinstance(dd.get("data"), dict):
+              info = dd["data"]
+              exp = int(info.get("expires_at") or 0)
+              valid = info.get("is_valid")
+              if exp == 0:
+                  expiry_note = f"valid={valid}, expires=NEVER"
+              else:
+                  days = (exp - datetime.datetime.now(datetime.timezone.utc).timestamp()) / 86400
+                  expiry_note = f"valid={valid}, expires_in={days:.1f}d"
+                  if not valid or days <= 0:
+                      print(f"IG OAUTH: FAIL - token expired/invalid ({expiry_note})")
+                      sys.exit(1)
+          c, d = http_json(f"{base}/{ig_id}?fields=id,username,media_count")
+          if c == 200 and str(d.get("id")) == ig_id:
+              print(f"IG OAUTH: OK - @{d.get('username', '?')} (id={ig_id}) | {expiry_note}")
+              sys.exit(0)
+          print(f"IG OAUTH: FAIL - HTTP {c}: {redact(d)} | {expiry_note}")
+          sys.exit(1)
+          PY
+      - name: Fail + alert on dead IG token
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if grep -q "IG OAUTH: OK" ig_result.txt; then
+            for n in $(gh issue list --label instagram-token --state open --json number -q '.[].number'); do
+              gh issue close "$n" --comment "Instagram token healthy again: $(cat ig_result.txt)"
+            done
+            exit 0
+          fi
+          gh label create instagram-token --color B60205 --description "Instagram Graph API token alert" 2>/dev/null || true
+          BODY="$(cat ig_result.txt)"
+          OPEN=$(gh issue list --label instagram-token --state open --json number -q '.[0].number')
+          if [ -n "$OPEN" ]; then gh issue comment "$OPEN" --body "$BODY"; else
+            gh issue create --title "Instagram token is dead - Reels are NOT reaching Instagram" --label instagram-token --body "$BODY"; fi
           exit 1
