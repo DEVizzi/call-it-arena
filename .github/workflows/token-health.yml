@@ -63,6 +63,7 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_BUSINESS_ACCOUNT_ID: ${{ secrets.IG_BUSINESS_ACCOUNT_ID }}
         run: |
+          set -o pipefail
           python3 - <<'PY' | tee ig_result.txt
           import datetime, json, os, re, sys, urllib.error, urllib.parse, urllib.request
 
