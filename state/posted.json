@@ -830,11 +830,88 @@
       "instagram_media_id": "18205260973384629",
       "instagram_url": "https://www.instagram.com/reel/Dg2cCM6yz-U/",
       "dry_run": false
+    },
+    {
+      "timestamp_utc": "2026-12-13T02:42:38.369303+00:00",
+      "slot": "A",
+      "format": "guess_the_year",
+      "seed": "20261213-A",
+      "winner": "1981 (Option B)",
+      "duration_sec": 22.0,
+      "file_size_mb": 0.942,
+      "youtube_title": "Which Year Changed History Here? 🌍 History Quiz",
+      "youtube_video_id": "qE610pqvunE",
+      "youtube_url": "https://www.youtube.com/shorts/qE610pqvunE",
+      "instagram_media_id": "",
+      "instagram_url": "",
+      "dry_run": false
     }
   ],
-  "retry_queue": [],
+  "retry_queue": [
+    {
+      "platform": "instagram",
+      "format": "guess_the_year",
+      "seed": "20261213-A",
+      "seo_package": {
+        "pattern_id": "pattern_year_wait",
+        "youtube": {
+          "title": "Which Year Changed History Here? 🌍 History Quiz",
+          "description": "Call it before the reveal! 👇 Every bounce is 100% physics-driven.\nLock your pick before the 3-2-1 countdown hits zero!\n\n💬 Did you lock in 1981 (B) before the reveal? ⏳ How many years off was your first guess? 👇\n\n🎲 Race seed: 20261213-A\n🏆 Season Standings & Playlist: https://www.youtube.com/@callitarena/playlists\n\n#shorts #historyquiz #guesstheyear",
+          "tags": [
+            "guess the year",
+            "history quiz",
+            "on this day",
+            "historical trivia",
+            "world history",
+            "time travel quiz",
+            "vintage history",
+            "call it arena",
+            "history challenge",
+            "trivia game",
+            "educational quiz",
+            "what year"
+          ],
+          "categoryId": "24",
+          "selfDeclaredMadeForKids": false,
+          "containsSyntheticMedia": false,
+          "localizations": {
+            "hi": {
+              "title": "रिवील से पहले सही जवाब बताएं! 🎯 Call It Arena History Quiz",
+              "description": "काउंटडाउन खत्म होने से पहले अपना जवाब लॉक करें! 👇\nRace seed: 20261213-A\n#shorts #quiz #callitarena"
+            },
+            "pt": {
+              "title": "Acerte Antes da Revelação! 🎯 Desafio Call It Arena",
+              "description": "Comente sua resposta antes do fim da contagem! 👇\nRace seed: 20261213-A\n#shorts #quiz #callitarena"
+            },
+            "es": {
+              "title": "¡Adivina Antes de la Revelación! 🎯 Call It Arena",
+              "description": "¡Comenta tu respuesta antes de que termine la cuenta regresiva! 👇\nRace seed: 20261213-A\n#shorts #quiz #callitarena"
+            },
+            "id": {
+              "title": "Tebak Sebelum Reveal! 🎯 Tantangan Call It Arena",
+              "description": "Kunci jawabanmu di komentar sebelum hitungan mundur habis! 👇\nRace seed: 20261213-A\n#shorts #quiz #callitarena"
+            }
+          }
+        },
+        "instagram": {
+          "caption": "Call it before the reveal. 👇 Can you lock in the winner before the 3-2-1 countdown?\n\nDid you lock in 1981 (B) before the reveal? ⏳ How many years off was your first guess? 👇\nSeed: 20261213-A • Follow @callitarena for 2x daily arena battles!\n\n#guesstheyear #onthisday #historyfacts #triviachallenge #worldhistory",
+          "share_to_feed": true,
+          "thumb_offset_ms": 16500,
+          "hashtags": [
+            "#guesstheyear",
+            "#onthisday",
+            "#historyfacts",
+            "#triviachallenge",
+            "#worldhistory"
+          ]
+        },
+        "first_comment": "Did you lock in 1981 (B) before the reveal? ⏳ How many years off was your first guess? 👇"
+      },
+      "attempts": 1,
+      "last_error": "Failed to initialize IG Reels container: {'error': {'message': 'Error validating access token: The session has been invalidated because the user changed their password or Facebook has changed the session for security reasons.', 'code': 190, 'type': 'OAuthException', 'error_subcode': 460, 'fbtrace_id': 'A5Wk-ecaE4JTH4miMeU6hki'}}"
+    }
+  ],
   "recent_title_patterns": [
-    "pattern_lastsec",
     "pattern_year_wait",
     "pattern_pick",
     "pattern_lead",
@@ -853,7 +930,8 @@
     "pattern_quake_which",
     "pattern_nobody",
     "pattern_geo",
-    "pattern_escape"
+    "pattern_escape",
+    "pattern_year_wait"
   ],
   "used_seeds": [
     "20261114-B",
@@ -912,7 +990,8 @@
     "20261211-A",
     "20261211-B",
     "20261212-A",
-    "20261212-B"
+    "20261212-B",
+    "20261213-A"
   ],
   "used_quiz_items": [
     "flag_TR",
@@ -922,11 +1001,12 @@
     "year_1937",
     "data_coffee_per_capita",
     "data_rail_network_km",
-    "data_gold_reserves_tonnes"
+    "data_gold_reserves_tonnes",
+    "year_1981"
   ],
   "youtube_quota": {
-    "date": "2026-12-12",
-    "units_used": 3400,
+    "date": "2026-12-13",
+    "units_used": 1700,
     "daily_limit": 10000
   },
   "playlist_ids": {
