@@ -860,11 +860,25 @@
       "instagram_media_id": "18145002613628370",
       "instagram_url": "https://www.instagram.com/reel/Dg5A8t5BVFH/",
       "dry_run": false
+    },
+    {
+      "timestamp_utc": "2026-12-14T02:42:59.302540+00:00",
+      "slot": "A",
+      "format": "flag_quiz",
+      "seed": "20261214-A",
+      "winner": "🇮🇳 India (C)",
+      "duration_sec": 22.0,
+      "file_size_mb": 0.776,
+      "youtube_title": "Lock Your Guess Before Unblur! 🎯 Flag Quiz",
+      "youtube_video_id": "CqvwGAz2Xb0",
+      "youtube_url": "https://www.youtube.com/shorts/CqvwGAz2Xb0",
+      "instagram_media_id": "18027620168937616",
+      "instagram_url": "https://www.instagram.com/reel/Dg6aACFBzV6/",
+      "dry_run": false
     }
   ],
   "retry_queue": [],
   "recent_title_patterns": [
-    "pattern_pick",
     "pattern_lead",
     "pattern_vs",
     "pattern_algo_sound",
@@ -883,7 +897,8 @@
     "pattern_geo",
     "pattern_escape",
     "pattern_year_wait",
-    "pattern_pick"
+    "pattern_pick",
+    "pattern_lock"
   ],
   "used_seeds": [
     "20261114-B",
@@ -944,7 +959,8 @@
     "20261212-A",
     "20261212-B",
     "20261213-A",
-    "20261213-B"
+    "20261213-B",
+    "20261214-A"
   ],
   "used_quiz_items": [
     "flag_TR",
@@ -955,11 +971,12 @@
     "data_coffee_per_capita",
     "data_rail_network_km",
     "data_gold_reserves_tonnes",
-    "year_1981"
+    "year_1981",
+    "flag_IN"
   ],
   "youtube_quota": {
-    "date": "2026-12-13",
-    "units_used": 3400,
+    "date": "2026-12-14",
+    "units_used": 1700,
     "daily_limit": 10000
   },
   "playlist_ids": {
