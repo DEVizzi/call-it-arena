@@ -679,7 +679,7 @@ def generate_survival_quiz_video(
 
     # Pre-compute wrapped text layouts once
     probe_draw = ImageDraw.Draw(base_bg.copy())
-    q_font, q_lines = _fit_wrapped(probe_draw, str(scenario["question"]), 860, 2, (46, 42, 38, 34, 30), bold=True)
+    q_font, q_lines = _fit_wrapped(probe_draw, str(scenario["question"]), 860, 2, (40, 38, 34, 30), bold=True)
     opt_layouts = [
         _fit_wrapped(probe_draw, txt, 760, 2, (38, 34, 31, 28, 25), bold=True)
         for txt in shuffled_texts

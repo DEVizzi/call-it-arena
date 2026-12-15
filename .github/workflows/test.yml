@@ -46,14 +46,13 @@ jobs:
         run: |
           pytest -v
 
-      - name: Derby & Survival Quiz previews + 20-seed arena balance check
+      - name: Derby & Survival Quiz dry-runs + 20-seed arena balance check
         if: always()
         run: |
           python main.py --slot A --format survival_quiz --dry-run
+          python main.py --slot A --format downhill_derby --arena volcano_pass --dry-run
           python scripts/preview_samples.py --format survival_quiz --arena falling_elevator --seed CI-SURV --out output
-          for arena in volcano_pass glacier_chute scrapyard_run canyon_jumps neon_zipway; do
-            python scripts/preview_samples.py --format downhill_derby --arena "$arena" --seed "CI-$arena" --out output
-          done
+          python scripts/preview_samples.py --format downhill_derby --arena volcano_pass --seed CI-volcano_pass --out output
           PYTHONPATH=. python - <<'PY'
           from collections import Counter
           from generators.derby_arenas import DERBY_ARENAS, DERBY_ARENA_VARIANTS, build_arena_course

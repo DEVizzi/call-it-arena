@@ -276,15 +276,15 @@ def build_arena_course(seed: str, arena_key: str, x_finish: float = 4700.0, x_en
 
     if key == "volcano_pass":
         # Rough jagged basalt cobbles + embedded half-buried boulders favor giant wheels (Monster Truck r=34)
-        slope = rng.uniform(0.24, 0.27)
+        slope = rng.uniform(0.255, 0.285)
         waves = [
             (rng.uniform(12.0, 17.0), rng.uniform(340.0, 440.0), rng.uniform(0, math.tau)),
-            (rng.uniform(9.0, 12.5), rng.uniform(110.0, 145.0), rng.uniform(0, math.tau)),
+            (rng.uniform(8.5, 11.5), rng.uniform(115.0, 148.0), rng.uniform(0, math.tau)),
         ]
-        bx = rng.uniform(580.0, 720.0)
+        bx = rng.uniform(600.0, 740.0)
         while bx < x_finish - 240.0:
-            boulders.append((bx, rng.uniform(16.5, 22.5), rng.uniform(0.28, 0.40)))
-            bx += rng.uniform(195.0, 285.0)
+            boulders.append((bx, rng.uniform(15.5, 20.0), rng.uniform(0.36, 0.46)))
+            bx += rng.uniform(210.0, 300.0)
         y_finish = 0.0
         x = X_MIN
         while x <= x_end:
@@ -305,10 +305,10 @@ def build_arena_course(seed: str, arena_key: str, x_finish: float = 4700.0, x_en
         # Ultra-smooth slick ice highway + steady arctic headwind favors low-profile Racer (h=22)
         slope = rng.uniform(0.25, 0.28)
         waves = [
-            (rng.uniform(14.0, 26.0), rng.uniform(620.0, 880.0), rng.uniform(0, math.tau)),
-            (rng.uniform(3.0, 7.0), rng.uniform(220.0, 300.0), rng.uniform(0, math.tau)),
+            (rng.uniform(14.0, 26.0), rng.uniform(580.0, 860.0), rng.uniform(0, math.tau)),
+            (rng.uniform(5.0, 10.0), rng.uniform(200.0, 290.0), rng.uniform(0, math.tau)),
         ]
-        headwind_drag = rng.uniform(0.00022, 0.00040)
+        headwind_drag = rng.uniform(0.00003, 0.00018)
         y_finish = 0.0
         x = X_MIN
         while x <= x_end:
@@ -328,10 +328,10 @@ def build_arena_course(seed: str, arena_key: str, x_finish: float = 4700.0, x_en
         # Steady industrial ramp lined with knockable crate/barrel barricades favors heavy Tank (m=6.0)
         slope = rng.uniform(0.25, 0.28)
         waves = [
-            (rng.uniform(10.0, 16.0), rng.uniform(420.0, 560.0), rng.uniform(0, math.tau)),
+            (rng.uniform(11.0, 17.0), rng.uniform(400.0, 540.0), rng.uniform(0, math.tau)),
         ]
-        max_gates = rng.choice([4, 5])
-        gx = rng.uniform(780.0, 940.0)
+        max_gates = rng.choice([3, 4])
+        gx = rng.uniform(820.0, 1020.0)
         while gx < x_finish - 360.0 and len(crate_gates) < max_gates:
             crate_gates.append({
                 "x": gx,
@@ -339,10 +339,10 @@ def build_arena_course(seed: str, arena_key: str, x_finish: float = 4700.0, x_en
                 "rows": 2,
                 "cw": 24.0,
                 "ch": 22.0,
-                "mass": rng.uniform(0.09, 0.16),
+                "mass": rng.uniform(0.06, 0.11),
                 "barrel_top": rng.random() < 0.55,
             })
-            gx += rng.uniform(660.0, 820.0)
+            gx += rng.uniform(760.0, 960.0)
         y_finish = 0.0
         x = X_MIN
         while x <= x_end:
