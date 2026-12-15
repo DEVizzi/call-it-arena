@@ -679,13 +679,13 @@ def generate_survival_quiz_video(
 
     # Pre-compute wrapped text layouts once
     probe_draw = ImageDraw.Draw(base_bg.copy())
-    q_font, q_lines = _fit_wrapped(probe_draw, str(scenario["question"]), 860, 2, (38, 34, 30, 27), bold=True)
+    q_font, q_lines = _fit_wrapped(probe_draw, str(scenario["question"]), 860, 2, (46, 42, 38, 34, 30), bold=True)
     opt_layouts = [
-        _fit_wrapped(probe_draw, txt, 760, 2, (32, 29, 26, 24), bold=True)
+        _fit_wrapped(probe_draw, txt, 760, 2, (38, 34, 31, 28, 25), bold=True)
         for txt in shuffled_texts
     ]
-    hint_font, hint_lines = _fit_wrapped(probe_draw, f"HINT: {scenario['hint']}", 840, 2, (28, 25, 22), bold=True)
-    why_font, why_lines = _fit_wrapped(probe_draw, str(scenario["why"]), 840, 3, (29, 26, 24), bold=False)
+    hint_font, hint_lines = _fit_wrapped(probe_draw, f"HINT: {scenario['hint']}", 840, 2, (32, 28, 25), bold=True)
+    why_font, why_lines = _fit_wrapped(probe_draw, str(scenario["why"]), 840, 3, (34, 30, 27), bold=False)
 
     with FFmpegFramePipe(output_mp4_path, audio_wav_path) as pipe:
         for f_idx in range(total_frames):

@@ -15,6 +15,7 @@ Call It Arena — Format 9: Downhill Derby (`generators/downhill_derby.py`).
   card with next-arena teaser after every reveal, and a champion card after Match 5.
 """
 
+import copy
 import hashlib
 import math
 import os
@@ -368,7 +369,7 @@ def generate_downhill_derby_video(
 
     cars = pick_cars(seed)
     series_state = load_series_state()
-    pre_table = dict(((series_state.get(SERIES_KEY) or {}).get("table") or {}))
+    pre_table = copy.deepcopy(((series_state.get(SERIES_KEY) or {}).get("table") or {}))
     pre_ranks = {
         k: idx + 1
         for idx, (k, _v) in enumerate(

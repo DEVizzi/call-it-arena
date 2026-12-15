@@ -146,9 +146,9 @@ DERBY_ARENAS: Dict[str, DerbyArenaSpec] = {
         terrain_fill=(34, 88, 138),
         terrain_rim=(196, 244, 255),
         terrain_rim_hi=(255, 255, 255),
-        ground_friction=0.18,
+        ground_friction=0.24,
         ground_elasticity=0.05,
-        wheel_friction_scale=0.32,
+        wheel_friction_scale=0.38,
         base_gravity=620.0,
         theme=_make_theme(
             "glacier_chute", "GLACIER CHUTE",
@@ -279,12 +279,12 @@ def build_arena_course(seed: str, arena_key: str, x_finish: float = 4700.0, x_en
         slope = rng.uniform(0.24, 0.27)
         waves = [
             (rng.uniform(12.0, 17.0), rng.uniform(340.0, 440.0), rng.uniform(0, math.tau)),
-            (rng.uniform(8.0, 11.5), rng.uniform(115.0, 150.0), rng.uniform(0, math.tau)),
+            (rng.uniform(9.0, 12.5), rng.uniform(110.0, 145.0), rng.uniform(0, math.tau)),
         ]
-        bx = rng.uniform(620.0, 760.0)
+        bx = rng.uniform(580.0, 720.0)
         while bx < x_finish - 240.0:
-            boulders.append((bx, rng.uniform(15.0, 20.0), rng.uniform(0.36, 0.48)))
-            bx += rng.uniform(230.0, 330.0)
+            boulders.append((bx, rng.uniform(16.5, 22.5), rng.uniform(0.28, 0.40)))
+            bx += rng.uniform(195.0, 285.0)
         y_finish = 0.0
         x = X_MIN
         while x <= x_end:
@@ -305,9 +305,10 @@ def build_arena_course(seed: str, arena_key: str, x_finish: float = 4700.0, x_en
         # Ultra-smooth slick ice highway + steady arctic headwind favors low-profile Racer (h=22)
         slope = rng.uniform(0.25, 0.28)
         waves = [
-            (rng.uniform(16.0, 24.0), rng.uniform(760.0, 980.0), rng.uniform(0, math.tau)),
+            (rng.uniform(14.0, 26.0), rng.uniform(620.0, 880.0), rng.uniform(0, math.tau)),
+            (rng.uniform(3.0, 7.0), rng.uniform(220.0, 300.0), rng.uniform(0, math.tau)),
         ]
-        headwind_drag = rng.uniform(0.00058, 0.00072)
+        headwind_drag = rng.uniform(0.00022, 0.00040)
         y_finish = 0.0
         x = X_MIN
         while x <= x_end:
@@ -327,20 +328,21 @@ def build_arena_course(seed: str, arena_key: str, x_finish: float = 4700.0, x_en
         # Steady industrial ramp lined with knockable crate/barrel barricades favors heavy Tank (m=6.0)
         slope = rng.uniform(0.25, 0.28)
         waves = [
-            (rng.uniform(6.0, 10.0), rng.uniform(520.0, 660.0), rng.uniform(0, math.tau)),
+            (rng.uniform(10.0, 16.0), rng.uniform(420.0, 560.0), rng.uniform(0, math.tau)),
         ]
-        gx = rng.uniform(780.0, 920.0)
-        while gx < x_finish - 340.0 and len(crate_gates) < 6:
+        max_gates = rng.choice([4, 5])
+        gx = rng.uniform(780.0, 940.0)
+        while gx < x_finish - 360.0 and len(crate_gates) < max_gates:
             crate_gates.append({
                 "x": gx,
                 "cols": 2,
                 "rows": 2,
-                "cw": 22.0,
-                "ch": 20.0,
-                "mass": rng.uniform(0.20, 0.28),
+                "cw": 24.0,
+                "ch": 22.0,
+                "mass": rng.uniform(0.09, 0.16),
                 "barrel_top": rng.random() < 0.55,
             })
-            gx += rng.uniform(580.0, 680.0)
+            gx += rng.uniform(660.0, 820.0)
         y_finish = 0.0
         x = X_MIN
         while x <= x_end:
@@ -399,11 +401,11 @@ def build_arena_course(seed: str, arena_key: str, x_finish: float = 4700.0, x_en
             (rng.uniform(10.0, 14.0), rng.uniform(185.0, 225.0), rng.uniform(0, math.tau)),
             (rng.uniform(8.0, 12.0), rng.uniform(420.0, 520.0), rng.uniform(0, math.tau)),
         ]
-        px = rng.uniform(640.0, 760.0)
-        while px < x_finish - 360.0 and len(boost_pads) < 6:
-            pw = 165.0
-            boost_pads.append((px, px + pw, rng.uniform(980.0, 1180.0), -180.0))
-            px += rng.uniform(600.0, 700.0)
+        px = rng.uniform(580.0, 700.0)
+        while px < x_finish - 340.0 and len(boost_pads) < 7:
+            pw = 205.0
+            boost_pads.append((px, px + pw, rng.uniform(1550.0, 1880.0), -75.0))
+            px += rng.uniform(510.0, 600.0)
         y_finish = 0.0
         x = X_MIN
         while x <= x_end:
