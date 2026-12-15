@@ -124,13 +124,16 @@ def simulate_derby(
     attempt: int,
     arena_key: str = "canyon_jumps",
     course: Optional[Dict[str, Any]] = None,
+    record_crates: bool = True,
+    max_t: float = 40.0,
 ) -> Dict[str, Any]:
     spec = DERBY_ARENAS.get(arena_key, DERBY_ARENAS["canyon_jumps"])
     if course is None:
         course = build_arena_course(seed, spec.key, x_finish=X_FINISH, x_end=X_END)
         course["terrain"] = terrain
 
-    rng = random.Random(_seed_to_int(f"{seed}|derby|{spec.key}"))
+    rng_tag = f"{seed}|derby|{spec.key}" if attempt == 0 else f"{seed}|derby|{spec.key}|{attempt}"
+    rng = random.Random(_seed_to_int(rng_tag))
     space = pymunk.Space()
     space.gravity = (0.0, g)
     space.iterations = 20
@@ -202,22 +205,22 @@ def simulate_derby(
             rows, cols = int(gate["rows"]), int(gate["cols"])
             barrel_top = bool(gate.get("barrel_top", False))
             for col_i in range(cols):
-                cx_pos = gx + (col_i - (cols - 1) * 0.5) * (cw + 3.0)
+                cx_pos = gx + (col_i - (cols - 1) * 0.5) * (cw + 4.0)
                 gy = _terrain_y(terrain, cx_pos)
                 for row_i in range(rows):
-                    cy_pos = gy - 7.0 - ch * 0.5 - row_i * (ch + 1.0)
+                    cy_pos = gy - 12.0 - ch * 0.5 - row_i * (ch + 1.5)
                     cb = pymunk.Body(cmass, pymunk.moment_for_box(cmass, (cw, ch)))
                     cb.position = (cx_pos, cy_pos)
                     cshape = pymunk.Poly.create_box(cb, (cw, ch), radius=1.5)
-                    cshape.friction = 0.42
-                    cshape.elasticity = 0.22
+                    cshape.friction = 0.32
+                    cshape.elasticity = 0.28
                     cshape.filter = car_filter
                     cshape.collision_type = 2
                     space.add(cb, cshape)
                     my_crates.append((cb, cw, ch, barrel_top and row_i == rows - 1 and col_i == 0))
         lane_crates.append(my_crates)
 
-    has_crates = any(lane_crates)
+    has_crates = record_crates and any(lane_crates)
     boost_pads = course.get("boost_pads", ())
     headwind_drag = float(course.get("headwind_drag", 0.0))
 
@@ -227,7 +230,8 @@ def simulate_derby(
 
     dt = 1.0 / SIM_HZ
     t = 0.0
-    max_t = 44.0
+    step_i = 0
+    crate_stride = 4  # 30 Hz snapshot for visual crates
     order: List[int] = []
     records: List[List[Tuple[float, ...]]] = []
     crate_records: List[List[List[Tuple[float, float, float, float, float, bool]]]] = []
@@ -239,7 +243,7 @@ def simulate_derby(
              c["wheels"][1].position.x, c["wheels"][1].position.y, c["wheels"][1].angle)
             for c in built
         ])
-        if has_crates:
+        if has_crates and (step_i % crate_stride == 0):
             crate_records.append([
                 [(cb.position.x, cb.position.y, cb.angle, cw, ch, is_b) for (cb, cw, ch, is_b) in my_crates]
                 for my_crates in lane_crates
@@ -256,7 +260,7 @@ def simulate_derby(
                 # Aerodynamic drag scales with frontal profile squared (favors sleek low Racer)
                 frontal = d["h"] + 0.35 * d["r"]
                 drag_f = headwind_drag * (frontal * frontal) * (vx ** 1.35)
-                ch_body.apply_force_at_local_point((-drag_f, 0.0), (0.0, 0.0))
+                ch_body.apply_force_at_world_point((-drag_f, 0.0), (px, py))
 
             if boost_pads:
                 for p0, p1, fx, fy in boost_pads:
@@ -281,6 +285,7 @@ def simulate_derby(
         clock["t"] = t
         space.step(dt)
         t += dt
+        step_i += 1
         for ci, c in enumerate(built):
             if c["finish_t"] is None and c["chassis"].position.x >= X_FINISH:
                 c["finish_t"] = t
@@ -295,10 +300,12 @@ def simulate_derby(
         "cars": built,
         "records": records,
         "crate_records": crate_records,
+        "crate_stride": crate_stride,
         "order": order,
         "full_order": order + rest,
         "sfx": sfx,
         "g": g,
+        "attempt": attempt,
         "arena_key": spec.key,
     }
 
@@ -311,23 +318,39 @@ def run_tuned_derby(
     course: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     spec = DERBY_ARENAS.get(arena_key, DERBY_ARENAS["canyon_jumps"])
+    if course is None:
+        course = build_arena_course(seed, spec.key, x_finish=X_FINISH, x_end=X_END)
+        course["terrain"] = terrain
+    has_crates = bool(course.get("crate_gates"))
     g = spec.base_gravity
+    fallback_gs = [380.0, 520.0, 720.0, 960.0, 1280.0, 280.0, 1650.0, 2100.0]
+    fb_i = 0
     best: Optional[Tuple[float, Dict[str, Any]]] = None
-    for attempt in range(14):
-        sim = simulate_derby(seed, cars, terrain, g, attempt, arena_key=spec.key, course=course)
+    for attempt in range(12):
+        sim = simulate_derby(
+            seed, cars, terrain, g, attempt,
+            arena_key=spec.key, course=course, record_crates=False, max_t=32.0,
+        )
         if sim["order"]:
             t1 = sim["cars"][sim["order"][0]]["finish_t"]
             err = abs(t1 - TARGET_DECISIVE) / TARGET_DECISIVE
             if best is None or err < best[0]:
                 best = (err, sim)
-            if err < 0.10:
+            if err < 0.12:
                 break
-            g = max(160.0, min(2800.0, g * (t1 / TARGET_DECISIVE) ** 1.85))
+            g = max(180.0, min(2200.0, g * (t1 / TARGET_DECISIVE) ** 1.75))
         else:
-            g = min(2800.0, g * 1.55)
+            g = fallback_gs[fb_i % len(fallback_gs)]
+            fb_i += 1
     if best is None:
         raise RuntimeError(f"Downhill derby ({spec.key}): no car finished in any attempt")
-    return best[1]
+    chosen = best[1]
+    if has_crates:
+        chosen = simulate_derby(
+            seed, cars, terrain, chosen["g"], chosen["attempt"],
+            arena_key=spec.key, course=course, record_crates=True, max_t=36.0,
+        )
+    return chosen
 
 
 def generate_downhill_derby_video(
@@ -375,6 +398,7 @@ def generate_downhill_derby_video(
     sim = run_tuned_derby(seed, cars, terrain, arena_key=arena_key, course=course)
     records = sim["records"]
     crate_records = sim["crate_records"]
+    crate_stride = int(sim.get("crate_stride", 1))
     winner_idx = sim["order"][0]
     t1 = sim["cars"][winner_idx]["finish_t"]
     remap = TimeRemap(t1, INTRO_SEC, COUNTDOWN_START_SEC, REVEAL_START_SEC, slowmo=0.2, post=0.6)
@@ -538,7 +562,7 @@ def generate_downhill_derby_video(
         # Per-lane speed trails, dynamic crates, and custom car silhouettes (back lanes first)
         prev_idx = max(0, idx - 6)
         prev_rec = records[prev_idx]
-        cur_crates = crate_records[idx] if crate_records else None
+        cur_crates = crate_records[min(len(crate_records) - 1, idx // crate_stride)] if crate_records else None
         for ci in reversed(range(n_cars)):
             dy = lane_dy(ci)
             if cur_crates is not None:

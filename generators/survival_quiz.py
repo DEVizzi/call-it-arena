@@ -591,10 +591,11 @@ def _crop_ken_burns(src: Image.Image, target_w: int, target_h: int, progress: fl
 
 
 def pick_survival_scenario(seed: str, used_items: Optional[List[str]] = None) -> Dict[str, Any]:
-    """Deterministically picks a survival scenario while avoiding recently posted ones."""
+    """Deterministically picks a survival scenario, exhausting all entries before repeating."""
     rng = random.Random(_seed_to_int(seed))
-    keep_recent = max(1, len(SURVIVAL_SCENARIOS) - 4)
-    recent = set((used_items or [])[-keep_recent:])
+    used_survival = [str(u) for u in (used_items or []) if str(u).startswith("survival_")]
+    keep_recent = max(0, len(SURVIVAL_SCENARIOS) - 1)
+    recent = set(used_survival[-keep_recent:]) if keep_recent else set()
     available = [s for s in SURVIVAL_SCENARIOS if f"survival_{s['id']}" not in recent] or list(SURVIVAL_SCENARIOS)
     return rng.choice(available)
 

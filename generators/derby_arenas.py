@@ -283,8 +283,8 @@ def build_arena_course(seed: str, arena_key: str, x_finish: float = 4700.0, x_en
         ]
         bx = rng.uniform(620.0, 760.0)
         while bx < x_finish - 240.0:
-            boulders.append((bx, rng.uniform(17.0, 23.0), rng.uniform(0.32, 0.44)))
-            bx += rng.uniform(210.0, 310.0)
+            boulders.append((bx, rng.uniform(15.0, 20.0), rng.uniform(0.36, 0.48)))
+            bx += rng.uniform(230.0, 330.0)
         y_finish = 0.0
         x = X_MIN
         while x <= x_end:
@@ -324,25 +324,23 @@ def build_arena_course(seed: str, arena_key: str, x_finish: float = 4700.0, x_en
             x += STEP_X
 
     elif key == "scrapyard_run":
-        # Steady industrial ramp lined with 7 destructible crate/barrel barricades favors heavy Tank (m=6.0)
-        slope = rng.uniform(0.24, 0.27)
+        # Steady industrial ramp lined with knockable crate/barrel barricades favors heavy Tank (m=6.0)
+        slope = rng.uniform(0.25, 0.28)
         waves = [
-            (rng.uniform(7.0, 12.0), rng.uniform(480.0, 620.0), rng.uniform(0, math.tau)),
+            (rng.uniform(6.0, 10.0), rng.uniform(520.0, 660.0), rng.uniform(0, math.tau)),
         ]
-        gx = rng.uniform(760.0, 880.0)
-        while gx < x_finish - 320.0:
-            cols = 2
-            rows = rng.choice([2, 3])
+        gx = rng.uniform(780.0, 920.0)
+        while gx < x_finish - 340.0 and len(crate_gates) < 6:
             crate_gates.append({
                 "x": gx,
-                "cols": cols,
-                "rows": rows,
-                "cw": 26.0,
-                "ch": 24.0,
-                "mass": rng.uniform(0.58, 0.78),
-                "barrel_top": rng.random() < 0.45,
+                "cols": 2,
+                "rows": 2,
+                "cw": 22.0,
+                "ch": 20.0,
+                "mass": rng.uniform(0.20, 0.28),
+                "barrel_top": rng.random() < 0.55,
             })
-            gx += rng.uniform(490.0, 590.0)
+            gx += rng.uniform(580.0, 680.0)
         y_finish = 0.0
         x = X_MIN
         while x <= x_end:
@@ -359,18 +357,18 @@ def build_arena_course(seed: str, arena_key: str, x_finish: float = 4700.0, x_en
             x += STEP_X
 
     elif key == "canyon_jumps":
-        # Rolling desert dunes + 5 angled ski-jump kickers with catch dips favor balanced long-wheelbase Buggy
-        slope = rng.uniform(0.24, 0.27)
+        # Rolling desert dunes + 4 angled ski-jump kickers favor balanced long-wheelbase Buggy
+        slope = rng.uniform(0.25, 0.28)
         waves = [
-            (rng.uniform(16.0, 22.0), rng.uniform(380.0, 480.0), rng.uniform(0, math.tau)),
-            (rng.uniform(4.0, 7.0), rng.uniform(160.0, 210.0), rng.uniform(0, math.tau)),
+            (rng.uniform(11.0, 16.0), rng.uniform(420.0, 520.0), rng.uniform(0, math.tau)),
+            (rng.uniform(3.0, 5.0), rng.uniform(170.0, 215.0), rng.uniform(0, math.tau)),
         ]
-        kx = rng.uniform(980.0, 1140.0)
-        while kx < x_finish - 460.0 and len(kickers) < 5:
-            kw = rng.uniform(135.0, 165.0)
-            kh = rng.uniform(44.0, 56.0)
+        kx = rng.uniform(1060.0, 1260.0)
+        while kx < x_finish - 520.0 and len(kickers) < 4:
+            kw = rng.uniform(130.0, 160.0)
+            kh = rng.uniform(30.0, 40.0)
             kickers.append((kx - kw, kx, kh))
-            kx += rng.uniform(660.0, 790.0)
+            kx += rng.uniform(760.0, 900.0)
         y_finish = 0.0
         x = X_MIN
         while x <= x_end:
@@ -383,11 +381,11 @@ def build_arena_course(seed: str, arena_key: str, x_finish: float = 4700.0, x_en
                 for k0, k1, kh in kickers:
                     if k0 <= x <= k1:
                         u = (x - k0) / (k1 - k0)
-                        y -= kh * (u * u * 0.65 + u * 0.35)
-                    elif k1 < x <= k1 + 190.0:
-                        # Smooth drop bowl right after the lip rewards long clean jumps
-                        u = (x - k1) / 190.0
-                        y += 28.0 * math.sin(math.pi * u)
+                        y -= kh * (u * u * 0.55 + u * 0.45)
+                    elif k1 < x <= k1 + 60.0:
+                        # Clean drop ramp back onto the downhill line (no uphill trap wall)
+                        u = (x - k1) / 60.0
+                        y -= kh * (1.0 - u)
                 y_finish = y
             else:
                 y = y_finish - 0.07 * (x - x_finish - 150.0)
