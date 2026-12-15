@@ -50,6 +50,28 @@ jobs:
         run: |
           python main.py --slot B --format marble_league --dry-run
           python main.py --slot A --format bucket_drop --dry-run
+          python main.py --slot A --format survival_quiz --dry-run
+          python scripts/preview_samples.py --format survival_quiz --arena falling_elevator --seed CI-SURV --out output
+          for arena in volcano_pass glacier_chute scrapyard_run canyon_jumps neon_zipway; do
+            python scripts/preview_samples.py --format downhill_derby --arena "$arena" --seed "CI-$arena" --out output
+          done
+          PYTHONPATH=. python - <<'PY'
+          from collections import Counter
+          from generators.derby_arenas import DERBY_ARENAS, DERBY_ARENA_VARIANTS, build_arena_course
+          from generators.downhill_derby import pick_cars, simulate_derby
+          cars = pick_cars("bal")
+          print("=== DERBY 20-SEED BALANCE CHECK ===")
+          for ak in DERBY_ARENA_VARIANTS:
+              spec = DERBY_ARENAS[ak]
+              wins = Counter()
+              for i in range(20):
+                  seed = f"BAL-{ak}-{i:02d}"
+                  course = build_arena_course(seed, ak)
+                  sim = simulate_derby(seed, cars, course["terrain"], spec.base_gravity, 0, arena_key=ak, course=course)
+                  if sim["order"]:
+                      wins[cars[sim["order"][0]]] += 1
+              print(f"{ak:15s} (fav={spec.favored_car:13s}): {dict(wins)}")
+          PY
           PYTHONPATH=. python - <<'PY'
           from pathlib import Path
           from common.validate import validate_video_package
@@ -104,6 +126,7 @@ jobs:
           name: ci-preview-media
           path: |
             output/*.mp4
+            output/*_sheet.png
             output/season_recap_*_thumb.png
             output/recap_stills/*.png
           retention-days: 5

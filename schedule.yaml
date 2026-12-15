@@ -18,23 +18,28 @@ slots:
     description: 'India #1 evening prime time (7:30-10 PM IST) + Europe/UK/Nigeria
       afternoon + US/Brazil morning'
 max_format_share: 0.7
+derby_season:
+  mode: auto
+  matches_per_season: 5
+  cooldown_days: 7
 format_weights:
-  marble_league: 0.506
-  flag_quiz: 0.081
-  data_guess: 0.065
-  space_guess: 0.065
-  sorting_race: 0.045
-  guess_the_year: 0.065
-  bucket_drop: 0.065
-  tower_quake: 0.065
-  downhill_derby: 0.045
+  marble_league: 0.5
+  flag_quiz: 0.105
+  survival_quiz: 0.105
+  downhill_derby: 0.08
+  data_guess: 0.05
+  space_guess: 0.04
+  sorting_race: 0.04
+  bucket_drop: 0.04
+  tower_quake: 0.04
 playlists:
   marble_league: Marble League Season 1
   flag_quiz: Guess The Flag Quiz
+  survival_quiz: Would You Survive? (Survival Quiz)
   data_guess: World Data Bar Race
   space_guess: Deep Space Mystery (NASA)
   sorting_race: Algorithm Sorting Race
   guess_the_year: Guess The Year History Quiz
   bucket_drop: Plinko Bucket Drop
   tower_quake: Tower Defence Season
-  downhill_derby: Downhill Derby (Physics Cars)
+  downhill_derby: Downhill Derby Championship

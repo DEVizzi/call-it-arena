@@ -13,6 +13,7 @@ from PIL import Image
 from .audio import SfxEvent, mix_master_audio
 from .branding import VIDEO_FPS
 from .render import FFmpegFramePipe, add_countdown_and_reveal_sfx, apply_standard_hud
+from .season_theme import SeasonTheme
 from .tts import build_standard_voice_cues
 
 
@@ -39,6 +40,8 @@ def produce_physics_video(
     footer_credit: str,
     wildcard: Optional[Dict[str, str]] = None,
     bgm_track_name: str = "arena_pulse_cc0.wav",
+    theme: Optional[SeasonTheme] = None,
+    outro_spoken: str = "Comment your pick for the next one!",
 ) -> Path:
     output_dir.mkdir(parents=True, exist_ok=True)
     events = [e for e in sfx_events if 0.0 <= e.timestamp_sec < total_duration - 0.3]
@@ -51,6 +54,7 @@ def produce_physics_video(
         reveal_text=reveal_spoken,
         outro_time=outro_start_sec,
         output_dir=output_dir / "tts_cache",
+        outro_text=outro_spoken,
     )
     audio_wav_path = output_dir / f"{file_stem}.wav"
     mix_master_audio(
@@ -81,6 +85,7 @@ def produce_physics_video(
                 wildcard_info=wc,
                 voice_cues=voice_cues,
                 footer_credit=footer_credit,
+                theme=theme,
             )
             pipe.write_frame(frame)
 

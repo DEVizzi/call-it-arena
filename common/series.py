@@ -9,7 +9,9 @@ Generators only write it when `update_state=True` (never in dry runs / previews)
 """
 
 import copy
+import datetime
 import json
+import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -52,12 +54,41 @@ def _fmt_state(state: Dict[str, Any], fmt: str) -> Dict[str, Any]:
     return state.setdefault(fmt, {"season": 1, "game": 0, "table": {}, "history": [], "champions": []})
 
 
-def next_game_info(state: Dict[str, Any], fmt: str, force_game: Optional[int] = None) -> Tuple[int, int, bool, int]:
+def is_series_active(state: Dict[str, Any], fmt: str, series_length: int = SERIES_LENGTH) -> bool:
+    """Returns True when `fmt` is partway through a season (`1 <= game < series_length`)."""
+    fs = (state or {}).get(fmt) or {}
+    game = int(fs.get("game", 0))
+    return 0 < game < int(series_length)
+
+
+def last_series_game_date(state: Dict[str, Any], fmt: str) -> Optional[datetime.date]:
+    """Extracts the UTC date from the latest recorded `YYYYMMDD...` seed in `fmt`'s history."""
+    fs = (state or {}).get(fmt) or {}
+    history = fs.get("history") or []
+    for entry in reversed(history):
+        seed = str(entry.get("seed", ""))
+        m = re.match(r"^(\d{8})\b", seed)
+        if m:
+            try:
+                return datetime.datetime.strptime(m.group(1), "%Y%m%d").date()
+            except ValueError:
+                continue
+    return None
+
+
+def next_game_info(
+    state: Dict[str, Any],
+    fmt: str,
+    force_game: Optional[int] = None,
+    series_length: int = SERIES_LENGTH,
+    finale_multiplier: int = FINALE_MULTIPLIER,
+) -> Tuple[int, int, bool, int]:
     """Returns `(series_season, game_no, is_finale, points_multiplier)` for the upcoming game."""
     fs = _fmt_state(state, fmt)
+    total = max(1, int(series_length))
     game = int(force_game) if force_game else int(fs.get("game", 0)) + 1
-    is_finale = game >= SERIES_LENGTH
-    return int(fs.get("season", 1)), game, is_finale, (FINALE_MULTIPLIER if is_finale else 1)
+    is_finale = game >= total
+    return int(fs.get("season", 1)), game, is_finale, (int(finale_multiplier) if is_finale else 1)
 
 
 def record_series_game(
@@ -68,14 +99,18 @@ def record_series_game(
     seed: str,
     all_keys: Optional[List[str]] = None,
     force_game: Optional[int] = None,
+    series_length: int = SERIES_LENGTH,
+    finale_multiplier: int = FINALE_MULTIPLIER,
 ) -> Dict[str, Any]:
     """
     Applies one game's result (mutates `state` in memory) and returns a summary:
-    `{season, game, is_finale, multiplier, standings: [(key, points, wins)], champion}`.
+    `{season, game, series_length, finale_multiplier, is_finale, multiplier, standings, champion}`.
     The caller decides whether to persist `state`.
     """
     fs = _fmt_state(state, fmt)
-    season, game, is_finale, mult = next_game_info(state, fmt, force_game)
+    total = max(1, int(series_length))
+    f_mult = max(1, int(finale_multiplier))
+    season, game, is_finale, mult = next_game_info(state, fmt, force_game, total, f_mult)
     table: Dict[str, Dict[str, int]] = fs.setdefault("table", {})
     for key in all_keys or []:
         table.setdefault(key, {"points": 0, "wins": 0})
@@ -96,8 +131,16 @@ def record_series_game(
         fs["season"] = season + 1
         fs["game"] = 0
         fs["table"] = {}
-    return {"season": season, "game": game, "is_finale": is_finale, "multiplier": mult,
-            "standings": standings, "champion": champion}
+    return {
+        "season": season,
+        "game": game,
+        "series_length": total,
+        "finale_multiplier": f_mult,
+        "is_finale": is_finale,
+        "multiplier": mult,
+        "standings": standings,
+        "champion": champion,
+    }
 
 
 def preview_copy(state: Dict[str, Any]) -> Dict[str, Any]:
@@ -120,16 +163,20 @@ def draw_series_card(
     draw = ImageDraw.Draw(frame)
     cx = VIDEO_WIDTH // 2
     finale = summary["is_finale"]
+    total_games = int(summary.get("series_length", SERIES_LENGTH))
+    f_mult = int(summary.get("finale_multiplier", FINALE_MULTIPLIER))
     border = GOLD if finale else ACCENT_YELLOW
     draw.rounded_rectangle([54, top, VIDEO_WIDTH - 54, bottom], radius=32, fill=(18, 20, 36), outline=border, width=5)
     if finale:
         champ = summary["champion"]
         draw_centered_text(draw, f"{series_name.upper()} CHAMPION", cx, top + 22, get_font(54, title=True), fill=GOLD)
         draw_centered_text(draw, labels.get(champ, champ).upper(), cx, top + 86, get_font(72, title=True), fill=TEXT_WHITE)
-        sub = f"SERIES {summary['season']} FINAL TABLE  •  FINALE WAS 3X"
+        mult_note = f"  •  FINALE WAS {f_mult}X" if f_mult > 1 else ""
+        sub = f"SEASON {summary['season']} FINAL TABLE{mult_note}" if total_games != SERIES_LENGTH else f"SERIES {summary['season']} FINAL TABLE{mult_note}"
     else:
         draw_centered_text(draw, f"{series_name.upper()} STANDINGS", cx, top + 26, get_font(54, title=True), fill=ACCENT_YELLOW)
-        sub = f"SERIES {summary['season']}  •  AFTER GAME {summary['game']}/{SERIES_LENGTH}  •  FINALE = 3X"
+        mult_note = f"  •  FINALE = {f_mult}X" if f_mult > 1 else "  •  5 ARENAS · EQUAL PTS"
+        sub = f"SERIES {summary['season']}  •  AFTER GAME {summary['game']}/{total_games}{mult_note}"
     draw_centered_text(draw, sub, cx, top + (168 if finale else 94), get_font(26, bold=True), fill=TEXT_MUTED)
 
     rows = summary["standings"][:7]
@@ -152,5 +199,6 @@ def draw_series_card(
         y += row_h
     if footer_text:
         draw_centered_text(draw, footer_text, cx, bottom - 44, get_font(28, bold=True), fill=GOLD)
-    elif not finale and summary["game"] == SERIES_LENGTH - 1:
-        draw_centered_text(draw, "NEXT GAME: SERIES FINALE — TRIPLE POINTS!", cx, bottom - 44, get_font(28, bold=True), fill=GOLD)
+    elif not finale and summary["game"] == total_games - 1:
+        mult_words = "TRIPLE" if f_mult == 3 else (f"{f_mult}X" if f_mult > 1 else "CHAMPIONSHIP")
+        draw_centered_text(draw, f"NEXT GAME: SERIES FINALE — {mult_words} POINTS!", cx, bottom - 44, get_font(28, bold=True), fill=GOLD)

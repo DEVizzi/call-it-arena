@@ -45,7 +45,7 @@ def contact_sheet(video: Path, times, out_png: Path) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--format", required=True,
-                    choices=["marble_league", "bucket_drop", "tower_quake", "downhill_derby"])
+                    choices=["marble_league", "bucket_drop", "tower_quake", "downhill_derby", "survival_quiz"])
     ap.add_argument("--arena", default="auto")
     ap.add_argument("--seed", required=True)
     ap.add_argument("--out", default="preview_out")
@@ -82,13 +82,28 @@ def main() -> int:
                                           scenario_override=None if args.arena == "auto" else args.arena)
         times = [1.5, 9.0, 16.0, 19.6, 22.5]
         name = f"tower_defence_{meta['scenario']}" + ("_FINALE" if args.finale else "")
+    elif args.format == "survival_quiz":
+        from generators.survival_quiz import generate_survival_quiz_video
+
+        meta = generate_survival_quiz_video(
+            seed=args.seed,
+            output_dir=out,
+            scenario_id=None if args.arena == "auto" else args.arena,
+        )
+        times = [1.0, 9.5, 16.0, 19.0, 22.0]
+        name = f"survival_quiz_{meta['scenario_id']}"
     else:
         from generators.downhill_derby import generate_downhill_derby_video
 
-        meta = generate_downhill_derby_video(seed=args.seed, output_dir=out, update_state=False,
-                                             force_game=10 if args.finale else None)
-        times = [1.5, 8.0, 16.0, 19.4, 22.5]
-        name = "downhill_derby_FINALE" if args.finale else "downhill_derby"
+        meta = generate_downhill_derby_video(
+            seed=args.seed,
+            output_dir=out,
+            update_state=False,
+            force_game=5 if args.finale else None,
+            arena_override=None if args.arena == "auto" else args.arena,
+        )
+        times = [1.5, 8.5, 16.5, 19.6, 23.0]
+        name = f"downhill_derby_{meta['arena']}" + ("_FINALE" if args.finale else "")
 
     video = Path(meta["video_path"])
     final_mp4 = out / f"{name}.mp4"

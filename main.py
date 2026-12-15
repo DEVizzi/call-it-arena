@@ -36,18 +36,25 @@ from common.branding import (
 )
 from common.comments import fetch_recent_comments_and_pick_wildcard
 from common.seo import generate_seo_package, redact_secrets
+from common.series import is_series_active, last_series_game_date, load_series_state
 from common.upload_instagram import upload_to_instagram_reels
 from common.upload_youtube import authenticate_youtube, upload_to_youtube_shorts
 from common.validate import ValidationResult, validate_video_package
 from generators.bucket_drop import generate_bucket_drop_video
 from generators.data_guess import generate_data_guess_video
-from generators.downhill_derby import generate_downhill_derby_video
+from generators.derby_arenas import DERBY_ARENA_VARIANTS
+from generators.downhill_derby import (
+    DERBY_SERIES_LENGTH,
+    SERIES_KEY as DERBY_SERIES_KEY,
+    generate_downhill_derby_video,
+)
 from generators.flag_quiz import generate_flag_quiz_video
 from generators.guess_the_year import generate_guess_the_year_video
 from generators.marble_arenas import ARENA_VARIANTS
 from generators.marble_league import generate_marble_league_video
 from generators.sorting_race import generate_sorting_race_video
 from generators.space_guess import generate_space_guess_video
+from generators.survival_quiz import generate_survival_quiz_video
 from generators.tower_quake import generate_tower_quake_video
 
 logging.basicConfig(
@@ -61,16 +68,18 @@ SCHEDULE_FILE = BASE_DIR / "schedule.yaml"
 
 ROTATING_GUESS_FORMATS = [
     "flag_quiz",
+    "survival_quiz",
     "data_guess",
     "space_guess",
     "sorting_race",
-    "guess_the_year",
     "bucket_drop",
     "tower_quake",
     "downhill_derby",
 ]
 
-ALL_FORMATS = ["marble_league"] + ROTATING_GUESS_FORMATS
+LEGACY_FORMATS = ["guess_the_year"]
+
+ALL_FORMATS = ["marble_league"] + ROTATING_GUESS_FORMATS + LEGACY_FORMATS
 
 
 def load_posted_state(path: Path = POSTED_STATE_FILE) -> Dict[str, Any]:
@@ -130,9 +139,12 @@ def resolve_slot_and_format(
     seed_str: str,
     used_seeds: Optional[List[str]] = None,
     now_utc: Optional[datetime.datetime] = None,
+    series_state: Optional[Dict[str, Any]] = None,
 ) -> Tuple[str, str, bool]:
     """
     Determines `(slot_id, format_name, is_weekly_recap)` based on CLI args, UTC time, and `schedule.yaml`.
+    While a 5-match Downhill Derby season is active (`1 <= game < matches_per_season`), Slot A locks
+    to `downhill_derby` every day until Match 5 crowns the champion, then respects `cooldown_days`.
     """
     ts = now_utc or datetime.datetime.now(datetime.timezone.utc)
     if requested_slot in ("A", "B"):
@@ -149,10 +161,28 @@ def resolve_slot_and_format(
     if slot_id == "B":
         return slot_id, "marble_league", is_weekly_recap
 
-    # Slot A: weighted selection across Formats 2–9 from schedule.yaml
+    # Slot A: honor active daily Downhill Derby season lock & cooldown
+    derby_cfg = schedule_cfg.get("derby_season") or {}
+    derby_mode = str(derby_cfg.get("mode", "auto")).strip().lower()
+    derby_len = max(1, int(derby_cfg.get("matches_per_season", DERBY_SERIES_LENGTH)))
+    derby_cooldown = max(0, int(derby_cfg.get("cooldown_days", 7)))
+    if derby_mode == "force_on":
+        return slot_id, "downhill_derby", False
+    if derby_mode != "off" and series_state is not None and is_series_active(series_state, DERBY_SERIES_KEY, derby_len):
+        return slot_id, "downhill_derby", False
+
+    exclude_derby = derby_mode == "off"
+    if not exclude_derby and derby_cooldown > 0 and series_state is not None:
+        last_date = last_series_game_date(series_state, DERBY_SERIES_KEY)
+        if last_date is not None and 0 <= (ts.date() - last_date).days < derby_cooldown:
+            exclude_derby = True
+
+    # Slot A: weighted selection across rotating formats from schedule.yaml
     weights_cfg = schedule_cfg.get("format_weights", {})
     rng = random.Random(int(hashlib.sha256(seed_str.encode("utf-8")).hexdigest()[:10], 16))
-    fmt_names = list(ROTATING_GUESS_FORMATS)
+    fmt_names = [f for f in ROTATING_GUESS_FORMATS if not (exclude_derby and f == "downhill_derby")]
+    if not fmt_names:
+        fmt_names = list(ROTATING_GUESS_FORMATS)
     fmt_weights = [max(0.01, float(weights_cfg.get(f, 0.10))) for f in fmt_names]
     chosen_fmt = rng.choices(fmt_names, weights=fmt_weights, k=1)[0]
     return slot_id, chosen_fmt, False
@@ -190,10 +220,17 @@ def invoke_generator(
             wildcard=wildcard,
             weekly_recap=weekly_recap,
             update_state=update_league_state,
-            variant_override=arena_variant,
+            variant_override=arena_variant if arena_variant in ARENA_VARIANTS else None,
         )
     if format_name == "flag_quiz":
         return generate_flag_quiz_video(
+            seed=seed,
+            output_dir=output_dir,
+            used_items=used_items,
+            wildcard=wildcard,
+        )
+    if format_name == "survival_quiz":
+        return generate_survival_quiz_video(
             seed=seed,
             output_dir=output_dir,
             used_items=used_items,
@@ -234,8 +271,13 @@ def invoke_generator(
         return generate_tower_quake_video(seed=seed, output_dir=output_dir, wildcard=wildcard,
                                           update_state=update_league_state)
     if format_name == "downhill_derby":
-        return generate_downhill_derby_video(seed=seed, output_dir=output_dir, wildcard=wildcard,
-                                             update_state=update_league_state)
+        return generate_downhill_derby_video(
+            seed=seed,
+            output_dir=output_dir,
+            wildcard=wildcard,
+            update_state=update_league_state,
+            arena_override=arena_variant if arena_variant in DERBY_ARENA_VARIANTS else None,
+        )
     raise ValueError(f"Unsupported format: {format_name}")
 
 
@@ -344,11 +386,12 @@ def run_pipeline(
         process_retry_queue(posted_state, schedule_cfg)
 
     # 2. Resolve slot, format, and unique seed
+    series_state = load_series_state()
     used_seeds = posted_state.get("used_seeds", [])
     slot_id_prelim = slot if slot in ("A", "B") else infer_auto_slot(used_seeds=used_seeds)
     seed = build_unique_seed(slot_id_prelim, used_seeds, custom_seed=custom_seed)
     slot_id, chosen_format, is_weekly_recap = resolve_slot_and_format(
-        slot, format_name, schedule_cfg, seed, used_seeds=used_seeds
+        slot, format_name, schedule_cfg, seed, used_seeds=used_seeds, series_state=series_state
     )
     if custom_seed is None:
         seed = build_unique_seed(slot_id, used_seeds)
@@ -681,9 +724,9 @@ def main() -> int:
     parser.add_argument("--weekly-analytics", action="store_true", help="Run Sunday weekly analytics & rebalance")
     parser.add_argument(
         "--arena",
-        choices=ARENA_VARIANTS,
+        choices=list(ARENA_VARIANTS) + list(DERBY_ARENA_VARIANTS),
         default=None,
-        help="Force a specific Marble League arena (testing); default = automatic no-repeat rotation",
+        help="Force a specific Marble League or Downhill Derby arena (testing); default = automatic rotation",
     )
     parser.add_argument("--season-recap", action="store_true",
                         help="Render/upload the long-form 16:9 Marble League season recap (no Short is made)")

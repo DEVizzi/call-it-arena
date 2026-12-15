@@ -21,10 +21,10 @@ on:
           - auto
           - marble_league
           - flag_quiz
+          - survival_quiz
           - data_guess
           - space_guess
           - sorting_race
-          - guess_the_year
           - bucket_drop
           - tower_quake
           - downhill_derby

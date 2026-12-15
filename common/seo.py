@@ -38,6 +38,7 @@ CURIOSITY_HOOK_WORDS = {
 FORMAT_MAIN_KEYWORDS: Dict[str, str] = {
     "marble_league": "Marble Race",
     "flag_quiz": "Flag Quiz",
+    "survival_quiz": "Survival Quiz",
     "data_guess": "Data Race",
     "space_guess": "Space Quiz",
     "sorting_race": "Sorting Race",
@@ -50,6 +51,7 @@ FORMAT_MAIN_KEYWORDS: Dict[str, str] = {
 FORMAT_YT_NICHE_HASHTAGS: Dict[str, Tuple[str, str]] = {
     "marble_league": ("#marblerace", "#countryballs"),
     "flag_quiz": ("#guesstheflag", "#geographyquiz"),
+    "survival_quiz": ("#survivalquiz", "#wouldyousurvive"),
     "data_guess": ("#datavisualization", "#worldstats"),
     "space_guess": ("#spacequiz", "#astronomy"),
     "sorting_race": ("#sortingalgorithms", "#coding"),
@@ -69,6 +71,11 @@ FORMAT_YT_TAGS: Dict[str, List[str]] = {
         "guess the flag", "flag quiz", "geography quiz", "world flags",
         "country quiz", "trivia shorts", "blurry flag quiz", "call it arena",
         "hard flag quiz", "flag challenge", "educational shorts", "brain teaser",
+    ],
+    "survival_quiz": [
+        "survival quiz", "would you survive", "survival tips", "emergency quiz",
+        "life saving tips", "what would you do", "survival test", "call it arena",
+        "survival scenarios", "trivia shorts", "safety facts", "brain teaser",
     ],
     "data_guess": [
         "bar chart race", "data visualization", "country comparison", "world ranking",
@@ -115,6 +122,10 @@ FORMAT_IG_HASHTAG_POOLS: Dict[str, List[str]] = {
     "flag_quiz": [
         "#flagquiz", "#guesstheflag", "#geographyquiz", "#triviareels",
         "#worldflags", "#countryquiz", "#callitarena", "#brainteaser",
+    ],
+    "survival_quiz": [
+        "#survivalquiz", "#wouldyousurvive", "#survivaltips", "#whatwouldyoudo",
+        "#lifesavingtips", "#emergencyprep", "#callitarena", "#quizreels",
     ],
     "data_guess": [
         "#datavisualization", "#barchartrace", "#worldstats", "#countrycomparison",
@@ -284,13 +295,24 @@ def build_title_candidates(
             ("pattern_quake_wait", f"Wait For The Final Collapse! {disaster} {kw}"),
         ]
     elif format_name == "downhill_derby":
-        cars_ctx = context.get("cars") or ["Monster Truck"]
+        arena_short = str(context.get("arena_short", "Derby Arena")).strip()
+        fav_car = str(context.get("favored_car") or (context.get("cars") or ["Monster Truck"])[0]).strip()
+        s_tag = series_tag or "S1"
         raw = [
-            ("pattern_derby_which", f"Who Wins This {kw}? No Engines, Just Gravity! 🏁"),
-            ("pattern_derby_can", f"Can The {cars_ctx[0]} Win This {kw}? 🚙"),
-            ("pattern_derby_guess", f"Guess The Downhill {kw} Winner! 🏎️"),
-            ("pattern_derby_wait", f"Wait For The Photo Finish! 😱 Gravity {kw}"),
-            ("pattern_derby_only", f"Only Physics Decides This {kw}! ⚙️"),
+            ("pattern_derby_which", f"Who Wins {arena_short}? 🏁 {kw} {s_tag}"),
+            ("pattern_derby_can", f"Can {fav_car} Win Its Home Track? 🚙 {kw} {s_tag}"),
+            ("pattern_derby_guess", f"Call The {arena_short} Winner! 🏎️ {kw}"),
+            ("pattern_derby_wait", f"Wait For The {arena_short} Finish! 😱 {kw} {s_tag}"),
+            ("pattern_derby_only", f"Will {fav_car} Survive {arena_short}? ⚙️ {kw}"),
+        ]
+    elif format_name == "survival_quiz":
+        topic = topic_short if topic_short != "This Round" else "This Danger"
+        raw = [
+            ("pattern_surv_would", f"Would You Survive {topic}? 🚨 {kw}"),
+            ("pattern_surv_only", f"Only 1 in 4 Pick The Safe Move! ⚠️ {topic} {kw}"),
+            ("pattern_surv_can", f"Can You Escape {topic}? Pick A-D! 🧠 {kw}"),
+            ("pattern_surv_wait", f"{topic}: What Would You Do? 😱 {kw}"),
+            ("pattern_surv_lock", f"10 Seconds To Survive {topic}! ⏳ {kw}"),
         ]
     else:  # guess_the_year
         raw = [
@@ -409,6 +431,26 @@ def build_localizations(
             },
         }
 
+    if format_name == "survival_quiz":
+        return {
+            "hi": {
+                "title": "क्या आप बच पाएंगे? 🚨 सर्वाइवल क्विज़ Call It Arena"[:70],
+                "description": f"काउंटडाउन खत्म होने से पहले A, B, C या D कमेंट करें! 👇\nRace seed: {seed}\n#shorts #survivalquiz #wouldyousurvive",
+            },
+            "pt": {
+                "title": "Você Sobreviveria? 🚨 Quiz de Sobrevivência"[:70],
+                "description": f"Comente A, B, C ou D antes da contagem terminar! 👇\nRace seed: {seed}\n#shorts #survivalquiz #wouldyousurvive",
+            },
+            "es": {
+                "title": "¿Sobrevivirías a Esto? 🚨 Quiz de Supervivencia"[:70],
+                "description": f"¡Comenta A, B, C o D antes de que acabe el tiempo! 👇\nRace seed: {seed}\n#shorts #survivalquiz #wouldyousurvive",
+            },
+            "id": {
+                "title": "Bisakah Kamu Bertahan? 🚨 Kuis Survival"[:70],
+                "description": f"Komen A, B, C, atau D sebelum waktu habis! 👇\nRace seed: {seed}\n#shorts #survivalquiz #wouldyousurvive",
+            },
+        }
+
     return {
         "hi": {
             "title": f"रिवील से पहले सही जवाब बताएं! 🎯 Call It Arena {s_tag}"[:70],
@@ -506,13 +548,19 @@ def generate_seo_package(
 
     # YouTube Description: 2-line hook, question, race seed, season standings link, 3 hashtags (#shorts + 2 niche)
     niche_tag_1, niche_tag_2 = FORMAT_YT_NICHE_HASHTAGS.get(format_name, ("#quiz", "#callitarena"))
+    default_hook = (
+        "Would you make the right call under pressure? 👇\n"
+        "Lock in A, B, C, or D before the 3-2-1 countdown hits zero!"
+        if format_name == "survival_quiz"
+        else (
+            "Call it before the reveal! 👇 Every bounce is 100% physics-driven.\n"
+            "Lock your pick before the 3-2-1 countdown hits zero!"
+        )
+    )
     hook_2lines = (
         str(gemini_data.get("yt_hook_lines", "")).strip()
         if gemini_data and gemini_data.get("yt_hook_lines")
-        else (
-            f"Call it before the reveal! 👇 Every bounce is 100% physics-driven.\n"
-            f"Lock your pick before the 3-2-1 countdown hits zero!"
-        )
+        else default_hook
     )
     comment_question = str(
         context.get(
