@@ -39,6 +39,7 @@ from common.branding import (
     VIDEO_WIDTH,
     get_font,
 )
+from common.marble_fx import ImpactSparkTracker, MetallicBallCache, draw_comet_trail
 from common.physics_kit import ArenaKit, TimeRemap, attach_impulse_sfx, sim_index
 from common.physics_video import produce_physics_video
 from common.render import draw_centered_text
@@ -253,10 +254,19 @@ def generate_bucket_drop_video(
 
     trail: List[Tuple[float, float]] = []
     cam_state = {"cam": max_cam}
+    gold_ball = MetallicBallCache(
+        diameter=int(BALL_R * 2),
+        rim_color=(255, 224, 118),
+        border_width=3,
+        step_deg=5,
+        glow=True,
+    )
+    sparks = ImpactSparkTracker(dv_threshold=7.5, cooldown_frames=3)
 
     def draw_frame(t_sec: float) -> Image.Image:
         st = remap(t_sec)
-        bx, by, ba, poses = records[sim_index(st, SIM_HZ, len(records))]
+        rec_i = sim_index(st, SIM_HZ, len(records))
+        bx, by, ba, poses = records[rec_i]
         target = camera_for(t_sec, by)
         cam = target if t_sec < INTRO_SEC + 0.05 else cam_state["cam"] + (target - cam_state["cam"]) * 0.35
         cam_state["cam"] = cam
@@ -274,14 +284,20 @@ def generate_bucket_drop_video(
 
         sy = by - cam
         trail.append((bx, by))
-        del trail[:-8]
-        for k, (tx, ty) in enumerate(trail[:-1]):
-            rr = 5 + k
-            vd.ellipse([tx - rr, ty - cam - rr, tx + rr, ty - cam + rr], fill=(120, 90, 20))
-        vd.ellipse([bx - BALL_R - 6, sy - BALL_R - 6, bx + BALL_R + 6, sy + BALL_R + 6], outline=(255, 220, 120), width=3)
-        vd.ellipse([bx - BALL_R, sy - BALL_R, bx + BALL_R, sy + BALL_R], fill=(255, 196, 40), outline=TEXT_WHITE, width=3)
-        hx, hy = bx + math.cos(ba) * BALL_R * 0.55, sy + math.sin(ba) * BALL_R * 0.55
-        vd.ellipse([hx - 5, hy - 5, hx + 5, hy + 5], fill=TEXT_WHITE)
+        del trail[:-11]
+        vd_rgba = ImageDraw.Draw(view, "RGBA")
+        screen_trail = [(tx, ty - cam) for (tx, ty) in trail]
+        draw_comet_trail(vd_rgba, screen_trail, (255, 196, 40), max_radius=BALL_R * 0.56, luminous=True)
+        sparks.step_and_draw(
+            vd_rgba,
+            int(round(t_sec * 30)),
+            {"GOLD": (bx, by)},
+            {"GOLD": (255, 210, 80)},
+            marble_radius=BALL_R,
+            y_bounds=(0.0, WORLD_H),
+            offset_y=-cam,
+        )
+        gold_ball.paste_onto(view, bx, sy, ba)
         frame.paste(view, (0, VIEW_TOP))
 
         draw = ImageDraw.Draw(frame)

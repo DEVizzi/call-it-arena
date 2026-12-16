@@ -48,7 +48,7 @@ from .season_theme import (
 class FFmpegFramePipe:
     """
     Streams 1080x1920 RGB24 frames directly into FFmpeg stdin and muxes with master WAV audio,
-    encoding with `-c:v libx264 -preset veryfast -crf 23 -pix_fmt yuv420p -c:a aac`.
+    encoding with `-c:v libx264 -preset fast -crf 19 -pix_fmt yuv420p -c:a aac`.
     """
 
     def __init__(
@@ -58,12 +58,16 @@ class FFmpegFramePipe:
         width: int = VIDEO_WIDTH,
         height: int = VIDEO_HEIGHT,
         fps: int = VIDEO_FPS,
+        crf: int = 19,
+        preset: str = "fast",
     ) -> None:
         self.output_mp4_path = output_mp4_path
         self.audio_wav_path = audio_wav_path
         self.width = width
         self.height = height
         self.fps = fps
+        self.crf = int(crf)
+        self.preset = str(preset)
         self.proc: Optional[subprocess.Popen] = None
 
     def __enter__(self) -> "FFmpegFramePipe":
@@ -89,9 +93,9 @@ class FFmpegFramePipe:
             "-c:v",
             "libx264",
             "-preset",
-            "veryfast",
+            self.preset,
             "-crf",
-            "23",
+            str(self.crf),
             "-pix_fmt",
             "yuv420p",
             "-c:a",

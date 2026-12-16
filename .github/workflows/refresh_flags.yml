@@ -1,0 +1,54 @@
+name: Refresh Authentic Flag Assets
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh-flags:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install librsvg2-bin and Python deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          pip install --quiet Pillow numpy requests
+
+      - name: Download & rasterize authentic lipis/flag-icons PNGs
+        run: |
+          python scripts/refresh_flags.py
+
+      - name: Verify zero flags were removed
+        run: |
+          deleted=$(git status --porcelain assets/flags/ | grep -E '^\s*D' || true)
+          if [ -n "$deleted" ]; then
+            echo "ERROR: Flag deletion detected: $deleted"
+            exit 1
+          fi
+          count=$(ls -1 assets/flags/*.png | wc -l)
+          echo "Verified $count flag PNGs present in assets/flags/."
+          test "$count" -ge 20
+
+      - name: Commit and push updated flags
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/flags/*.png
+          if git diff --cached --quiet; then
+            echo "No flag changes to commit."
+          else
+            git commit -m "assets: refresh authentic lipis/flag-icons PNGs (640x480)"
+            git push
+          fi

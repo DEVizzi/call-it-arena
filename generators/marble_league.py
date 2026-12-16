@@ -59,10 +59,12 @@ from common.branding import (
     VIDEO_WIDTH,
     get_font,
     load_circular_flag_icon,
+    load_marble_sprite_cache,
     sanitize_username,
 )
 from common.comments import is_own_channel_author
-from common.physics_kit import RotatingIconCache, attach_impulse_sfx, draw_checkered_line
+from common.marble_fx import ImpactSparkTracker, MarbleSpriteCache, draw_boost_aura, draw_comet_trail
+from common.physics_kit import attach_impulse_sfx, draw_checkered_line
 from common.render import (
     FFmpegFramePipe,
     _fit_font_for_width,
@@ -1408,16 +1410,25 @@ def generate_marble_league_video(
         card_backdrop = Image.new("RGB", (VIDEO_WIDTH, VIDEO_HEIGHT), BG_COLOR)
         palette = tuple(ACCENT_PALETTE)
 
-    icon_cache: Dict[str, RotatingIconCache] = {}
+    icon_cache: Dict[str, MarbleSpriteCache] = {}
+    marble_colors: Dict[str, Tuple[int, int, int]] = {}
     for idx, code in enumerate(race_codes):
         border_col = (
             (theme.primary_accent if use_theme else ACCENT_YELLOW)
             if code == boosted_code
             else palette[idx % len(palette)]
         )
-        icon = load_circular_flag_icon(code, diameter=marble_radius * 2, border_color=border_col, border_width=4)
-        icon_cache[code] = RotatingIconCache(icon)
+        marble_colors[code] = border_col
+        icon_cache[code] = load_marble_sprite_cache(
+            code,
+            diameter=marble_radius * 2,
+            border_color=border_col,
+            border_width=4,
+            step_deg=5,
+            glow=use_theme,
+        )
     trails: Dict[str, List[Tuple[float, float]]] = {c: [] for c in race_codes}
+    sparks = ImpactSparkTracker()
 
     hud_theme = theme if use_theme else None
     footer_txt = (
@@ -1441,42 +1452,46 @@ def generate_marble_league_video(
                     color_map=theme.obstacle_remap if use_theme else None,
                 )
 
-                for idx, code in enumerate(race_codes):
+                draw_rgba = ImageDraw.Draw(frame, "RGBA")
+                max_trail = 10 if use_theme else 8
+                visible_marbles: List[Tuple[str, float, float, float]] = []
+                pos_map: Dict[str, Tuple[float, float]] = {}
+
+                # Pass 1: Smooth alpha-blended tapered comet trails (behind all marbles)
+                for code in race_codes:
                     mx, my, ang = f_state["marbles"][code]
                     if -marble_radius <= mx <= VIDEO_WIDTH + marble_radius and 320 <= my <= 1600:
+                        visible_marbles.append((code, mx, my, ang))
+                        pos_map[code] = (mx, my)
                         trails[code].append((mx, my))
-                        max_trail = 8 if use_theme else 6
                         trails[code] = trails[code][-max_trail:]
-                        t_col = (
-                            (theme.primary_accent if use_theme else ACCENT_YELLOW)
-                            if code == boosted_code
-                            else palette[idx % len(palette)]
+                        draw_comet_trail(
+                            draw_rgba,
+                            trails[code],
+                            marble_colors[code],
+                            max_radius=marble_radius * 0.44,
+                            luminous=use_theme,
                         )
-                        pts_trail = trails[code][:-1]
-                        if use_theme and pts_trail:
-                            n_tr = len(pts_trail)
-                            for ti, t_pt in enumerate(pts_trail):
-                                frac = (ti + 1) / float(n_tr + 1)
-                                tr_r = 2.0 + 7.5 * frac
-                                tr_col = blend_rgb(theme.bg_center, t_col, 0.22 + 0.72 * frac)
-                                draw.ellipse(
-                                    [t_pt[0] - tr_r, t_pt[1] - tr_r, t_pt[0] + tr_r, t_pt[1] + tr_r],
-                                    fill=tr_col,
-                                )
-                        else:
-                            for t_pt in pts_trail:
-                                draw.ellipse([t_pt[0] - 6, t_pt[1] - 6, t_pt[0] + 6, t_pt[1] + 6], fill=t_col)
 
-                        if code == boosted_code:
-                            aura_col = theme.primary_accent if use_theme else ACCENT_YELLOW
-                            aura_r = marble_radius + 5 + int(2 * abs(math.sin(t_sec * 6.0)))
-                            draw.ellipse(
-                                [mx - aura_r, my - aura_r, mx + aura_r, my + aura_r],
-                                outline=aura_col,
-                                width=3,
-                            )
-                        icon = icon_cache[code].get(ang)
-                        frame.paste(icon, (int(mx - marble_radius), int(my - marble_radius)), icon)
+                # Pass 2: Kinetic collision sparks & micro shockwave rings
+                sparks.step_and_draw(
+                    draw_rgba,
+                    f_idx,
+                    pos_map,
+                    marble_colors,
+                    marble_radius=float(marble_radius),
+                    y_bounds=(320.0, 1560.0),
+                )
+
+                # Pass 3: Boosted marble radiant halo (underneath marble sprite)
+                if boosted_code is not None and boosted_code in pos_map:
+                    bmx, bmy = pos_map[boosted_code]
+                    aura_col = theme.primary_accent if use_theme else ACCENT_YELLOW
+                    draw_boost_aura(draw_rgba, bmx, bmy, float(marble_radius), aura_col, t_sec)
+
+                # Pass 4: 3D glossy glass marble sprites (fixed studio lighting + spinning flag)
+                for code, mx, my, ang in visible_marbles:
+                    icon_cache[code].paste_onto(frame, mx, my, ang)
 
                 # Anonymous live counter — NO country names until the reveal.
                 if use_theme:

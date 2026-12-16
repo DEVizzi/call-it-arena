@@ -284,6 +284,16 @@ def render_vector_flag_png(code: str, width: int = 640, height: int = 420) -> Im
         r = int(height * 0.25)
         draw.pieslice([cx - r, cy - r, cx + r, cy + r], 180, 360, fill=(205, 46, 58))
         draw.pieslice([cx - r, cy - r, cx + r, cy + r], 0, 180, fill=(0, 71, 160))
+    elif code == "AR":
+        h3 = height // 3
+        sky = (116, 172, 223)
+        draw.rectangle([0, 0, width, h3], fill=sky)
+        draw.rectangle([0, h3, width, 2 * h3], fill=(255, 255, 255))
+        draw.rectangle([0, 2 * h3, width, height], fill=sky)
+        cx, cy = width // 2, height // 2
+        _draw_star(draw, cx, cy, int(h3 * 0.42), (246, 180, 14), points=16)
+        r_sun = int(h3 * 0.22)
+        draw.ellipse([cx - r_sun, cy - r_sun, cx + r_sun, cy + r_sun], fill=(246, 180, 14), outline=(133, 86, 10), width=2)
     else:
         meta = COUNTRIES_META.get(code, {})
         cols = list(meta.get("colors", [(46, 144, 250), (255, 255, 255), (46, 144, 250)]))
@@ -326,27 +336,68 @@ def load_flag_image(code: str, size: Optional[Tuple[int, int]] = None) -> Image.
     return img
 
 
+_CIRCULAR_ICON_CACHE: Dict[Tuple[str, int, Tuple[int, int, int], int, int], Image.Image] = {}
+
+
 def load_circular_flag_icon(code: str, diameter: int, border_color: Tuple[int, int, int] = TEXT_WHITE, border_width: int = 3) -> Image.Image:
     """
-    Creates a circular masked country flag icon with a glowing border for marbles and leaderboards.
+    Creates an antialiased 3D glossy circular country flag medallion (exact `diameter x diameter` RGBA)
+    for leaderboards, HUD pills, podiums, and fallback marble icons.
     """
-    flag = load_flag_image(code, size=(diameter, diameter))
-    # Crop/fit center square
-    mask = Image.new("L", (diameter, diameter), 0)
-    mask_draw = ImageDraw.Draw(mask)
-    mask_draw.ellipse([0, 0, diameter - 1, diameter - 1], fill=255)
+    from .marble_fx import render_glass_marble_icon
 
-    out = Image.new("RGBA", (diameter, diameter), (0, 0, 0, 0))
-    out.paste(flag, (0, 0), mask)
+    code_up = code.upper()
+    diam = max(8, int(round(diameter)))
+    bw = max(0, int(round(border_width)))
+    bc = (int(border_color[0]), int(border_color[1]), int(border_color[2]))
+    flag_path = FLAGS_DIR / f"{code_up.lower()}.png"
+    mtime = flag_path.stat().st_mtime_ns if flag_path.exists() else 0
+    key = (code_up, diam, bc, bw, mtime)
+    cached = _CIRCULAR_ICON_CACHE.get(key)
+    if cached is not None:
+        return cached
 
-    if border_width > 0:
-        draw = ImageDraw.Draw(out)
-        draw.ellipse(
-            [border_width // 2, border_width // 2, diameter - 1 - border_width // 2, diameter - 1 - border_width // 2],
-            outline=(*border_color, 255),
-            width=border_width,
-        )
+    flag = load_flag_image(code_up)
+    out = render_glass_marble_icon(
+        flag_img=flag,
+        code=code_up,
+        diameter=diam,
+        border_color=bc,
+        border_width=bw,
+        pad=0,
+        glow=False,
+    )
+    if len(_CIRCULAR_ICON_CACHE) > 256:
+        _CIRCULAR_ICON_CACHE.clear()
+    _CIRCULAR_ICON_CACHE[key] = out
     return out
+
+
+def load_marble_sprite_cache(
+    code: str,
+    diameter: int,
+    border_color: Tuple[int, int, int] = TEXT_WHITE,
+    border_width: int = 4,
+    step_deg: int = 5,
+    glow: bool = True,
+):
+    """
+    Returns a pre-baked 3D glossy spinning marble sprite cache for `code` where the flag
+    spins smoothly inside a fixed world-space studio glass sphere with soft drop shadow
+    and optional luminous outer rim halo.
+    """
+    from .marble_fx import get_marble_sprite_cache
+
+    flag = load_flag_image(code.upper())
+    return get_marble_sprite_cache(
+        flag_img=flag,
+        code=code.upper(),
+        diameter=diameter,
+        border_color=border_color,
+        border_width=border_width,
+        step_deg=step_deg,
+        glow=glow,
+    )
 
 
 def generate_channel_branding_assets() -> Tuple[Path, Path]:

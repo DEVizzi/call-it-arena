@@ -37,9 +37,10 @@ from common.branding import (
     TEXT_WHITE,
     get_font,
     load_circular_flag_icon,
+    load_marble_sprite_cache,
 )
 from common.commentary import NUM_WORDS, analyze_race, country_name, finish_threshold_for, recap_race_lines
-from common.physics_kit import RotatingIconCache
+from common.marble_fx import ImpactSparkTracker, draw_boost_aura, draw_comet_trail
 from common.render import FFmpegFramePipe
 from common.season_theme import SeasonTheme, blend_rgb, draw_beveled_panel, get_season_theme
 from common.tts import synthesize_phrase
@@ -442,12 +443,23 @@ class ArenaView:
         self.colors = {c: (theme.primary_accent if c == rep.boosted_code else palette[i % len(palette)])
                        for i, c in enumerate(rep.race_codes)}
         r = int(rep.marble_radius)
-        self.icons = {c: RotatingIconCache(load_circular_flag_icon(c, diameter=r * 2, border_color=self.colors[c],
-                                                                   border_width=4)) for c in rep.race_codes}
+        self.icons = {
+            c: load_marble_sprite_cache(
+                c,
+                diameter=r * 2,
+                border_color=self.colors[c],
+                border_width=4,
+                step_deg=5,
+                glow=self.neon,
+            )
+            for c in rep.race_codes
+        }
         self.trails: Dict[str, List[Tuple[float, float]]] = {c: [] for c in rep.race_codes}
+        self.sparks = ImpactSparkTracker()
 
     def reset_trails(self) -> None:
         self.trails = {c: [] for c in self.rep.race_codes}
+        self.sparks.reset()
 
     def render(self, f_idx: int, highlight: Optional[str] = None, highlight_col=ACCENT_RED, trails: bool = True,
                t_anim: float = 0.0) -> Image.Image:
@@ -462,28 +474,42 @@ class ArenaView:
                                       color_map=self.theme.obstacle_remap)
         else:
             rep.drawer.render_dynamic(d, fr["kin"], offset=off)
+
         r = rep.marble_radius
+        d_rgba = ImageDraw.Draw(img, "RGBA")
+        visible: List[Tuple[str, float, float, float]] = []
+        pos_map: Dict[str, Tuple[float, float]] = {}
+
         for c in rep.race_codes:
             x, y, a = fr["marbles"][c]
             y -= CROP_Y0
             if not (-r <= x <= 1080 + r and -r <= y <= (CROP_Y1 - CROP_Y0) + r):
                 continue
+            visible.append((c, x, y, a))
+            pos_map[c] = (x, y)
             if trails:
                 tr = self.trails[c]
                 tr.append((x, y))
-                del tr[:-8]
-                n = len(tr) - 1
-                for i, (tx, ty) in enumerate(tr[:-1]):
-                    frac = (i + 1) / float(n + 1)
-                    rr = 2.0 + 7.0 * frac
-                    d.ellipse([tx - rr, ty - rr, tx + rr, ty + rr],
-                              fill=blend_rgb(self.theme.bg_center, self.colors[c], 0.25 + 0.7 * frac))
-            if highlight == c:
-                pulse = 6 + 4 * abs(math.sin(t_anim * 7.0))
-                d.ellipse([x - r - pulse, y - r - pulse, x + r + pulse, y + r + pulse], outline=highlight_col, width=6)
-            ic = self.icons[c].get(a)
-            img.paste(ic, (int(x - r), int(y - r)), ic)
-        return img.resize((VIEW_W, VIEW_H), Image.Resampling.BILINEAR)
+                del tr[:-10]
+                draw_comet_trail(d_rgba, tr, self.colors[c], max_radius=r * 0.44, luminous=self.neon)
+
+        if trails:
+            self.sparks.step_and_draw(
+                d_rgba,
+                f_idx,
+                pos_map,
+                self.colors,
+                marble_radius=float(r),
+                y_bounds=(0.0, float(CROP_Y1 - CROP_Y0)),
+            )
+
+        if highlight is not None and highlight in pos_map:
+            hx, hy = pos_map[highlight]
+            draw_boost_aura(d_rgba, hx, hy, float(r), tuple(highlight_col), t_anim)
+
+        for c, x, y, a in visible:
+            self.icons[c].paste_onto(img, x, y, a)
+        return img.resize((VIEW_W, VIEW_H), Image.Resampling.BICUBIC)
 
 
 def clip_window(rep: RaceReplay) -> Tuple[float, float]:
