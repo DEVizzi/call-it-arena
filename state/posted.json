@@ -1056,7 +1056,7 @@
   ],
   "youtube_quota": {
     "date": "2026-12-16",
-    "units_used": 3400,
+    "units_used": 5100,
     "daily_limit": 10000
   },
   "playlist_ids": {
@@ -1309,6 +1309,17 @@
       "end_race": 28,
       "posted_utc": "2026-12-06T23:36:00.850805+00:00",
       "duration_sec": 300.9
+    },
+    "s2_part1": {
+      "video_id": "9ZCCrAj11J8",
+      "url": "https://www.youtube.com/watch?v=9ZCCrAj11J8",
+      "title": "Marble League Season 2 (Part 1) — Races 1–10: Full Broadcast Recap 🌍",
+      "season": 2,
+      "recap_kind": "part1",
+      "start_race": 1,
+      "end_race": 10,
+      "posted_utc": "2026-12-16T23:43:22.219110+00:00",
+      "duration_sec": 279.07
     }
   }
 }
