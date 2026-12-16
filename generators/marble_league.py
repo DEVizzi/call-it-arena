@@ -187,7 +187,7 @@ def compute_standings(state: Dict[str, Any]) -> List[Dict[str, Any]]:
     items.sort(
         key=lambda c: (
             0 if c.get("eliminated") else 1,
-            int(c.get("eliminated_in") or 0),      # v2: a later knockout = a better finish
+            int(c.get("eliminated_in") or 0) if c.get("eliminated") else 0,  # v2: later knockout = better finish
             int(c.get("points", 0)),
             int(c.get("wins", 0)),
             int(c.get("podiums", 0)),

@@ -334,7 +334,7 @@ def _render_angle_frame(
     rgba = np.empty((out_s, out_s, 4), dtype=np.uint8)
     rgba[:, :, :3] = np.clip(rgb_ds + 0.5, 0.0, 255.0).astype(np.uint8)
     rgba[:, :, 3] = np.clip(alp_ds * 255.0 + 0.5, 0.0, 255.0).astype(np.uint8)
-    return Image.fromarray(rgba, mode="RGBA")
+    return Image.fromarray(rgba)
 
 
 def render_glass_marble_icon(
@@ -480,7 +480,7 @@ def _make_metallic_gold_texture(size: int = 200) -> Image.Image:
     rgb[:, :, 0] = np.clip(base_r * boost + 22.0 * crest_dot, 0.0, 255.0).astype(np.uint8)
     rgb[:, :, 1] = np.clip(base_g * boost + 38.0 * crest_dot, 0.0, 255.0).astype(np.uint8)
     rgb[:, :, 2] = np.clip(base_b * boost + 95.0 * crest_dot, 0.0, 255.0).astype(np.uint8)
-    return Image.fromarray(rgb, mode="RGB")
+    return Image.fromarray(rgb)
 
 
 class MetallicBallCache(MarbleSpriteCache):
