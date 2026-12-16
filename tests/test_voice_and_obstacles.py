@@ -98,10 +98,10 @@ def test_arenakit_auto_beacons_and_pivot_hubs_across_arenas():
     assert len(a1.kit.beacons) == 4
     assert len(a1.kit._get_pivot_hubs()) == 0
 
-    # 2. Windmill drop: 5 rotating windmills -> 5 mechanical pivot hubs
+    # 2. Windmill drop: 7 rotating windmills -> 7 mechanical pivot hubs
     sp2 = pymunk.Space()
     a2 = build_arena("windmill_drop", sp2, random.Random(2), 10, 30.0, 1.0)
-    assert len(a2.kit._get_pivot_hubs()) == 5
+    assert len(a2.kit._get_pivot_hubs()) == 7
 
     # 3. Gear grinder: 1 open gear ring (2 beacons) + 70px central bumper renders cleanly
     sp3 = pymunk.Space()
