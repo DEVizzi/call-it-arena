@@ -184,22 +184,22 @@ def _get_sphere_rig(diameter: int, border_width: int, pad: int, ssaa: int = 2) -
     hx, hy, hz = hx / h_len, hy / h_len, hz / h_len
     ndoth = np.clip(u * hx + v * hy + z * hz, 0.0, 1.0)
     broad_sheen = 0.15 * np.power(ndoth, 5.0)
-    pinpoint = 0.60 * np.power(ndoth, 72.0)
+    pinpoint = 0.68 * np.power(ndoth, 76.0)
 
     # Curved studio softbox crescent nestled in upper-left quadrant (keeps center emblem crisp)
     p_tl = -u * 0.68 - v * 0.73
     q_tl = u * 0.73 - v * 0.68
-    cres_p = (p_tl - (0.51 - 0.24 * q_tl * q_tl)) / 0.145
-    cres_q = q_tl / 0.37
+    cres_p = (p_tl - (0.52 - 0.24 * q_tl * q_tl)) / 0.125
+    cres_q = q_tl / 0.36
     crescent = (
-        0.70
-        * np.exp(-0.5 * (cres_p * cres_p + cres_q * cres_q) * 1.65)
+        0.80
+        * np.exp(-0.5 * (cres_p * cres_p + cres_q * cres_q) * 1.75)
         * (1.0 - _smoothstep(0.76, 0.90, r_clamped))
     )
 
     # Subtle Fresnel grazing rim reflection
     fresnel = 0.24 * np.power(1.0 - z, 2.8) * (0.42 + 0.58 * np.clip(p_tl * 0.5 + 0.5, 0.0, 1.0))
-    spec_2d = np.clip(broad_sheen + crescent + pinpoint + fresnel, 0.0, 0.90).astype(np.float32)
+    spec_2d = np.clip(broad_sheen + crescent + pinpoint + fresnel, 0.0, 0.92).astype(np.float32)
 
     # Bottom-right internal refracted caustic glow (signature of solid polished glass)
     p_br = -p_tl
@@ -517,6 +517,48 @@ def _blend_white(col: Color, amount: float) -> Color:
     )
 
 
+def _sample_subrun(run: List[Tuple[float, float]], start_frac: float) -> List[Tuple[float, float]]:
+    """Extracts the trailing sub-polyline starting at fractional arc progress `start_frac` in [0, 1)."""
+    if start_frac <= 0.0 or len(run) <= 2:
+        return run
+    m = len(run)
+    pos = start_frac * (m - 1)
+    idx = min(m - 2, int(pos))
+    t = pos - idx
+    p0, p1 = run[idx], run[idx + 1]
+    start_pt = (p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t)
+    return [start_pt] + run[idx + 1:]
+
+
+def _ribbon_polygon(sub: List[Tuple[float, float]], head_radius: float) -> List[Tuple[float, float]]:
+    """Builds one continuous tapered teardrop ribbon polygon from tail point to `head_radius`."""
+    m = len(sub)
+    left: List[Tuple[float, float]] = []
+    right: List[Tuple[float, float]] = []
+    denom = float(max(1, m - 1))
+    for i in range(m):
+        if i == 0:
+            dx, dy = sub[1][0] - sub[0][0], sub[1][1] - sub[0][1]
+        elif i == m - 1:
+            dx, dy = sub[-1][0] - sub[-2][0], sub[-1][1] - sub[-2][1]
+        else:
+            dx1, dy1 = sub[i][0] - sub[i - 1][0], sub[i][1] - sub[i - 1][1]
+            dx2, dy2 = sub[i + 1][0] - sub[i][0], sub[i + 1][1] - sub[i][1]
+            l1 = math.hypot(dx1, dy1) or 1.0
+            l2 = math.hypot(dx2, dy2) or 1.0
+            dx, dy = dx1 / l1 + dx2 / l2, dy1 / l1 + dy2 / l2
+            if math.hypot(dx, dy) < 0.25:
+                dx, dy = dx2, dy2
+        ln = math.hypot(dx, dy) or 1.0
+        nx, ny = -dy / ln, dx / ln
+        frac = i / denom
+        rad = head_radius * (frac ** 1.25)
+        px, py = sub[i]
+        left.append((px + nx * rad, py + ny * rad))
+        right.append((px - nx * rad, py - ny * rad))
+    return left + list(reversed(right))
+
+
 def draw_comet_trail(
     draw_rgba: ImageDraw.ImageDraw,
     points: Sequence[Tuple[float, float]],
@@ -525,8 +567,8 @@ def draw_comet_trail(
     luminous: bool = True,
 ) -> None:
     """
-    Draws a smooth, alpha-blended tapered comet ribbon (wide soft outer glow + bright inner core)
-    connecting `points` (oldest -> newest) with zero bead gaps or joint dark-overdraw artifacts.
+    Draws a seam-free, alpha-blended tapered comet ribbon using nested continuous polygons
+    (wide atmospheric tail -> mid glow -> bright luminous core -> hot head core).
     """
     n = len(points)
     if n < 2:
@@ -545,60 +587,74 @@ def draw_comet_trail(
         elif d >= 0.75:
             runs[-1].append(pt)
 
-    core_col = _blend_white(color, 0.55 if luminous else 0.30)
+    mid_col = _blend_white(color, 0.30 if luminous else 0.15)
+    hot_col = _blend_white(color, 0.65 if luminous else 0.38)
+    layers = (
+        (0.00, 1.00, color, 40 if luminous else 26),
+        (0.28, 0.78, color, 56 if luminous else 38),
+        (0.50, 0.48, mid_col, 88 if luminous else 60),
+        (0.70, 0.26, hot_col, 128 if luminous else 84),
+    )
+
     for run in runs:
-        m = len(run)
-        if m < 2:
+        if len(run) < 2:
             continue
+        for start_f, w_mult, col, alpha in layers:
+            sub = _sample_subrun(run, start_f)
+            if len(sub) < 2:
+                continue
+            poly = _ribbon_polygon(sub, max_radius * w_mult)
+            draw_rgba.polygon(poly, fill=(col[0], col[1], col[2], alpha))
 
-        # Smooth tangent/normal per vertex
-        normals: List[Tuple[float, float]] = []
-        for i in range(m):
-            if i == 0:
-                dx, dy = run[1][0] - run[0][0], run[1][1] - run[0][1]
-            elif i == m - 1:
-                dx, dy = run[-1][0] - run[-2][0], run[-1][1] - run[-2][1]
-            else:
-                dx1, dy1 = run[i][0] - run[i - 1][0], run[i][1] - run[i - 1][1]
-                dx2, dy2 = run[i + 1][0] - run[i][0], run[i + 1][1] - run[i][1]
-                l1 = math.hypot(dx1, dy1) or 1.0
-                l2 = math.hypot(dx2, dy2) or 1.0
-                dx, dy = dx1 / l1 + dx2 / l2, dy1 / l1 + dy2 / l2
-                if math.hypot(dx, dy) < 0.25:
-                    dx, dy = dx2, dy2
-            ln = math.hypot(dx, dy) or 1.0
-            normals.append((-dy / ln, dx / ln))
 
-        denom = float(max(1, m - 1))
-        for i in range(m - 1):
-            f0 = i / denom
-            f1 = (i + 1) / denom
-            p0, p1 = run[i], run[i + 1]
-            n0, n1 = normals[i], normals[i + 1]
+_AURA_SPRITE_CACHE: Dict[Tuple[int, Color, int], Image.Image] = {}
 
-            # Pass 1: Soft atmospheric outer glow ribbon
-            ro0 = max(1.2, max_radius * (0.16 + 0.84 * (f0 ** 1.3)))
-            ro1 = max(1.2, max_radius * (0.16 + 0.84 * (f1 ** 1.3)))
-            a_out = int((14 + 62 * (f1 ** 1.45)) if luminous else (10 + 44 * (f1 ** 1.45)))
-            quad_out = [
-                (p0[0] + n0[0] * ro0, p0[1] + n0[1] * ro0),
-                (p1[0] + n1[0] * ro1, p1[1] + n1[1] * ro1),
-                (p1[0] - n1[0] * ro1, p1[1] - n1[1] * ro1),
-                (p0[0] - n0[0] * ro0, p0[1] - n0[1] * ro0),
-            ]
-            draw_rgba.polygon(quad_out, fill=(color[0], color[1], color[2], a_out))
 
-            # Pass 2: Bright inner luminous core ribbon
-            rc0 = max(0.8, max_radius * 0.46 * (0.14 + 0.86 * (f0 ** 1.5)))
-            rc1 = max(0.8, max_radius * 0.46 * (0.14 + 0.86 * (f1 ** 1.5)))
-            a_core = int((26 + 132 * (f1 ** 1.7)) if luminous else (18 + 92 * (f1 ** 1.7)))
-            quad_core = [
-                (p0[0] + n0[0] * rc0, p0[1] + n0[1] * rc0),
-                (p1[0] + n1[0] * rc1, p1[1] + n1[1] * rc1),
-                (p1[0] - n1[0] * rc1, p1[1] - n1[1] * rc1),
-                (p0[0] - n0[0] * rc0, p0[1] - n0[1] * rc0),
-            ]
-            draw_rgba.polygon(quad_core, fill=(core_col[0], core_col[1], core_col[2], a_core))
+def _get_boost_aura_sprite(marble_radius: float, color: Color, pulse_step: int) -> Image.Image:
+    """Pre-rendered antialiased radiant aura ring (avoids Pillow thick-ellipse stipple notches)."""
+    r_int = max(8, int(round(marble_radius)))
+    bc = (int(color[0]), int(color[1]), int(color[2]))
+    key = (r_int, bc, pulse_step)
+    cached = _AURA_SPRITE_CACHE.get(key)
+    if cached is not None:
+        return cached
+
+    pulse = pulse_step / 8.0
+    pad = 20
+    out_s = (r_int + pad) * 2
+    c = (out_s - 1) * 0.5
+    coords = np.arange(out_s, dtype=np.float32) - c
+    gx, gy = np.meshgrid(coords, coords)
+    dist = np.sqrt(gx * gx + gy * gy)
+
+    edge_fade = 1.0 - _smoothstep(r_int + pad - 4.0, r_int + pad - 0.5, dist)
+    # Soft outer radiant bloom ring
+    r_bloom = r_int + 8.5 + 2.5 * pulse
+    a_bloom = (0.46 + 0.18 * pulse) * np.exp(-0.5 * ((dist - r_bloom) / 3.2) ** 2) * edge_fade
+
+    # Crisp antialiased bright inner ring
+    r_crisp = r_int + 5.2 + 1.5 * pulse
+    a_crisp = (0.78 + 0.18 * pulse) * np.exp(-0.5 * ((dist - r_crisp) / 1.15) ** 2) * edge_fade
+
+    col_base = np.array(bc, dtype=np.float32)
+    col_bright = np.array(_blend_white(bc, 0.62), dtype=np.float32)
+
+    pre = col_base[None, None, :] * a_bloom[:, :, None]
+    alp = a_bloom.copy()
+    inv_c = 1.0 - a_crisp
+    pre = col_bright[None, None, :] * a_crisp[:, :, None] + pre * inv_c[:, :, None]
+    alp = a_crisp + alp * inv_c
+
+    safe_a = np.maximum(alp, 1e-5)[:, :, None]
+    rgb = np.where(alp[:, :, None] > 1e-4, pre / safe_a, 0.0)
+    rgba = np.empty((out_s, out_s, 4), dtype=np.uint8)
+    rgba[:, :, :3] = np.clip(rgb + 0.5, 0.0, 255.0).astype(np.uint8)
+    rgba[:, :, 3] = np.clip(alp * 255.0 + 0.5, 0.0, 255.0).astype(np.uint8)
+    sprite = Image.fromarray(rgba)
+    if len(_AURA_SPRITE_CACHE) > 64:
+        _AURA_SPRITE_CACHE.clear()
+    _AURA_SPRITE_CACHE[key] = sprite
+    return sprite
 
 
 def draw_boost_aura(
@@ -608,25 +664,25 @@ def draw_boost_aura(
     marble_radius: float,
     color: Color,
     t_sec: float,
+    target: Optional[Image.Image] = None,
 ) -> None:
-    """Multi-ring radiant pulsing aura + orbiting glints around the Crowd Boost marble."""
+    """Antialiased radiant pulsing aura + orbiting glints around the Crowd Boost marble."""
     pulse = abs(math.sin(t_sec * 6.0))
-    bright = _blend_white(color, 0.55)
+    if target is not None:
+        pulse_step = int(round(pulse * 8.0))
+        sprite = _get_boost_aura_sprite(marble_radius, color, pulse_step)
+        half = sprite.size[0] * 0.5
+        target.paste(sprite, (int(round(cx - half)), int(round(cy - half))), sprite)
+    else:
+        bright = _blend_white(color, 0.55)
+        for dr, col, alpha in (
+            (9.5 + 2.5 * pulse, color, int(75 + 35 * pulse)),
+            (7.5 + 2.0 * pulse, color, int(115 + 45 * pulse)),
+            (5.2 + 1.5 * pulse, bright, int(185 + 55 * pulse)),
+        ):
+            rr = marble_radius + dr
+            draw_rgba.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], outline=(col[0], col[1], col[2], alpha), width=1)
 
-    # Outer soft radiant bloom ring
-    r_outer = marble_radius + 10.5 + 3.0 * pulse
-    draw_rgba.ellipse(
-        [cx - r_outer, cy - r_outer, cx + r_outer, cy + r_outer],
-        outline=(color[0], color[1], color[2], int(70 + 38 * pulse)),
-        width=5,
-    )
-    # Crisp inner luminous ring
-    r_inner = marble_radius + 5.0 + 1.8 * pulse
-    draw_rgba.ellipse(
-        [cx - r_inner, cy - r_inner, cx + r_inner, cy + r_inner],
-        outline=(bright[0], bright[1], bright[2], int(175 + 60 * pulse)),
-        width=3,
-    )
     # 4 subtle orbiting sparkle diamonds
     orbit_r = marble_radius + 8.5 + 1.5 * pulse
     base_ang = t_sec * 3.2
@@ -637,7 +693,7 @@ def draw_boost_aura(
         d = 3.2 if k % 2 == 0 else 2.4
         draw_rgba.polygon(
             [(sx, sy - d), (sx + d, sy), (sx, sy + d), (sx - d, sy)],
-            fill=(255, 255, 255, 215),
+            fill=(255, 255, 255, 220),
         )
 
 

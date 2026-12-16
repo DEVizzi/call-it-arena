@@ -100,7 +100,7 @@ def test_comet_trail_boost_aura_and_impact_sparks():
 
     pts = [(60 + i * 22, 180 + math.sin(i * 0.5) * 20) for i in range(10)]
     draw_comet_trail(draw_rgba, pts, (46, 144, 250), max_radius=13.0, luminous=True)
-    draw_boost_aura(draw_rgba, 260.0, 200.0, 30.0, (255, 196, 46), 1.5)
+    draw_boost_aura(draw_rgba, 260.0, 200.0, 30.0, (255, 196, 46), 1.5, target=canvas)
 
     tracker = ImpactSparkTracker(dv_threshold=8.0, cooldown_frames=3)
     colors = {"IN": (255, 153, 51)}

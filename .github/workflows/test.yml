@@ -85,7 +85,7 @@ jobs:
           from scripts.preview_samples import contact_sheet
 
           theme = get_season_theme(2)
-          sheet = render_radial_backdrop(theme, 1200, 760, focus_xy=(600.0, 360.0))
+          sheet = render_radial_backdrop(theme, 1200, 820, focus_xy=(600.0, 380.0))
           sd = ImageDraw.Draw(sheet)
           sd_rgba = ImageDraw.Draw(sheet, "RGBA")
           sd.text((40, 24), "CALL IT ARENA — 3D GLASS MARBLES (20 FLAGS + GOLD BALL)", font=get_font(34, title=True), fill=theme.primary_accent)
@@ -93,20 +93,20 @@ jobs:
           for i, code in enumerate(COUNTRIES_META):
               col = pal[i % len(pal)]
               row, c_idx = divmod(i, 5)
-              cx = 120 + c_idx * 235
-              cy = 140 + row * 145
-              trail_pts = [(cx - 72 + k * 9, cy + (k - 4) * 1.2) for k in range(9)]
+              cx = 135 + c_idx * 230
+              cy = 135 + row * 140
+              trail_pts = [(cx - 76 + k * 9.5, cy + (k - 4) * 1.2) for k in range(9)]
               draw_comet_trail(sd_rgba, trail_pts, col, max_radius=13.5, luminous=True)
               if code == "IN":
-                  draw_boost_aura(sd_rgba, cx, cy, 30.0, theme.primary_accent, 0.8)
+                  draw_boost_aura(sd_rgba, cx, cy, 30.0, theme.primary_accent, 0.8, target=sheet)
               mc = load_marble_sprite_cache(code, diameter=60, border_color=col, border_width=4, step_deg=5, glow=True)
               mc.paste_onto(sheet, cx, cy, (i * 0.42))
               sd.text((cx - 14, cy + 44), code, font=get_font(20, bold=True), fill=(235, 240, 250))
-          # Also showcase 2x close-up of India + Bucket Drop Gold Sphere
-          big_in = load_marble_sprite_cache("IN", diameter=100, border_color=theme.primary_accent, border_width=6, step_deg=5, glow=True)
-          big_in.paste_onto(sheet, 1080, 680, 0.35)
-          gold = MetallicBallCache(diameter=64, rim_color=(255, 224, 118), border_width=4, step_deg=5, glow=True)
-          gold.paste_onto(sheet, 940, 680, 0.6)
+          # Also showcase 2x close-up of India + Bucket Drop Gold Sphere in dedicated bottom row
+          big_in = load_marble_sprite_cache("IN", diameter=104, border_color=theme.primary_accent, border_width=6, step_deg=5, glow=True)
+          big_in.paste_onto(sheet, 1070, 735, 0.35)
+          gold = MetallicBallCache(diameter=68, rim_color=(255, 224, 118), border_width=4, step_deg=5, glow=True)
+          gold.paste_onto(sheet, 920, 735, 0.6)
           sheet.save("output/marble_showcase.png")
           s2_mp4 = Path("output/marble_league_CI-S2.mp4")
           if s2_mp4.exists():

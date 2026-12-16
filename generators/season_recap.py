@@ -505,7 +505,7 @@ class ArenaView:
 
         if highlight is not None and highlight in pos_map:
             hx, hy = pos_map[highlight]
-            draw_boost_aura(d_rgba, hx, hy, float(r), tuple(highlight_col), t_anim)
+            draw_boost_aura(d_rgba, hx, hy, float(r), tuple(highlight_col), t_anim, target=img)
 
         for c, x, y, a in visible:
             self.icons[c].paste_onto(img, x, y, a)

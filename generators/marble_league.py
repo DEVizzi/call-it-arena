@@ -1487,7 +1487,7 @@ def generate_marble_league_video(
                 if boosted_code is not None and boosted_code in pos_map:
                     bmx, bmy = pos_map[boosted_code]
                     aura_col = theme.primary_accent if use_theme else ACCENT_YELLOW
-                    draw_boost_aura(draw_rgba, bmx, bmy, float(marble_radius), aura_col, t_sec)
+                    draw_boost_aura(draw_rgba, bmx, bmy, float(marble_radius), aura_col, t_sec, target=frame)
 
                 # Pass 4: 3D glossy glass marble sprites (fixed studio lighting + spinning flag)
                 for code, mx, my, ang in visible_marbles:
