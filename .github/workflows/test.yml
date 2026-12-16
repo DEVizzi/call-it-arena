@@ -111,6 +111,37 @@ jobs:
           s2_mp4 = Path("output/marble_league_CI-S2.mp4")
           if s2_mp4.exists():
               contact_sheet(s2_mp4, [1.0, 6.0, 12.0, 17.5, 22.0], Path("output/marble_league_CI-S2_sheet.png"))
+          s3_mp4 = Path("output/marble_league_CI-S3.mp4")
+          if s3_mp4.exists():
+              contact_sheet(s3_mp4, [1.0, 6.0, 12.0, 17.5, 22.0], Path("output/marble_league_CI-S3_sheet.png"))
+
+          # Verify Edge Neural TTS narrator works on CI and render 4-arena 3D hurdles showcase
+          import random as _rnd, wave as _wave, pymunk as _pm
+          from common.tts import _synthesize_edge_neural, _selected_edge_voice
+          from common.season_theme import render_seasonal_arena_backdrop
+          from generators.marble_arenas import build_arena
+
+          tts_probe = Path("output/_edge_probe.wav")
+          ok_edge = _synthesize_edge_neural("Which country escapes the ring first?", tts_probe, _selected_edge_voice(), 0.92)
+          assert ok_edge and tts_probe.exists(), "Edge Neural TTS failed on CI!"
+          with _wave.open(str(tts_probe), "rb") as wf:
+              print(f"Edge Neural TTS verified ({_selected_edge_voice()}): {wf.getframerate()}Hz, {wf.getnframes()/wf.getframerate():.2f}s")
+          tts_probe.unlink(missing_ok=True)
+
+          grid = Image.new("RGB", (1120, 1140), (10, 11, 18))
+          gd = ImageDraw.Draw(grid)
+          gd.text((32, 16), "3D HURDLES SHOWCASE: RAILS, PINBALL BUMPERS, PIVOT HUBS & GAP BEACONS", font=get_font(28, title=True), fill=theme.primary_accent)
+          for idx_v, (vname, s_i) in enumerate([("double_ring", 2), ("gear_grinder", 3), ("windmill_drop", 4), ("plinko_drop", 5)]):
+              th = get_season_theme(s_i)
+              sp = _pm.Space()
+              ar = build_arena(vname, sp, _rnd.Random(42 + idx_v), 12, 30.0, 1.0)
+              bg = render_seasonal_arena_backdrop(th, ar.mode, ar.center, ar.finish_y)
+              ar.kit.render_static(bg, neon_glow=True, glow_bg=th.bg_center, color_map=th.obstacle_remap)
+              ar.kit.render_dynamic(ImageDraw.Draw(bg), ar.kit.snapshot(), neon_glow=True, glow_bg=th.bg_center, color_map=th.obstacle_remap, target=bg)
+              tile = bg.crop((0, 340, 1080, 1400)).resize((530, 520), Image.Resampling.LANCZOS)
+              r_i, c_i = divmod(idx_v, 2)
+              grid.paste(tile, (20 + c_i * 550, 64 + r_i * 536))
+          grid.save("output/hurdles_showcase.png")
           PY
 
       - name: End-to-end long-form Season Recap (16:9, first 4 races, real Piper commentary)

@@ -471,9 +471,9 @@ class ArenaView:
         off = (0.0, -float(CROP_Y0))
         if self.neon:
             rep.drawer.render_dynamic(d, fr["kin"], offset=off, neon_glow=True, glow_bg=self.theme.bg_center,
-                                      color_map=self.theme.obstacle_remap)
+                                      color_map=self.theme.obstacle_remap, target=img)
         else:
-            rep.drawer.render_dynamic(d, fr["kin"], offset=off)
+            rep.drawer.render_dynamic(d, fr["kin"], offset=off, target=img)
 
         r = rep.marble_radius
         d_rgba = ImageDraw.Draw(img, "RGBA")
@@ -1265,6 +1265,7 @@ class RecapBuilder:
                 neon_glow=not vis.is_classic,
                 glow_bg=vis.bg_center,
                 color_map=vis.obstacle_remap,
+                target=full,
             )
             teaser = full.crop((0, CROP_Y0, 1080, CROP_Y1)).resize((640, 628), Image.Resampling.BILINEAR)
         except Exception as e:

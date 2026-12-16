@@ -10,9 +10,11 @@ Features:
 """
 
 import logging
+import math
 import os
 import shutil
 import subprocess
+import tempfile
 import wave
 from dataclasses import dataclass
 from pathlib import Path
@@ -198,6 +200,78 @@ def build_adelay_filter_string(events: List[SfxEvent]) -> str:
     return ";".join(parts)
 
 
+def _resample_wav_ffmpeg(path: Path, target_sr: int = SAMPLE_RATE) -> Optional[np.ndarray]:
+    """Resamples an audio file to `target_sr` mono float32 using FFmpeg's anti-aliased resampler."""
+    try:
+        ffmpeg_bin = resolve_ffmpeg_binary()
+    except Exception:
+        return None
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "rs.wav"
+        proc = subprocess.run(
+            [
+                ffmpeg_bin,
+                "-y",
+                "-hide_banner",
+                "-loglevel",
+                "error",
+                "-i",
+                str(path),
+                "-af",
+                f"aresample={target_sr}",
+                "-ar",
+                str(target_sr),
+                "-ac",
+                "1",
+                "-c:a",
+                "pcm_s16le",
+                str(out),
+            ],
+            capture_output=True,
+            timeout=20,
+            check=False,
+        )
+        if proc.returncode == 0 and out.exists() and out.stat().st_size > 100:
+            arr, sr = _read_wav_as_float(out)
+            if sr == target_sr:
+                return arr
+    return None
+
+
+def _apply_smooth_duck(
+    duck_env: np.ndarray,
+    start_idx: int,
+    end_idx: int,
+    duck_gain: float = 0.45,
+    attack_sec: float = 0.065,
+    release_sec: float = 0.140,
+) -> None:
+    """Applies a click-free raised-cosine BGM duck window around `[start_idx, end_idx]`."""
+    n = len(duck_env)
+    att = max(1, int(attack_sec * SAMPLE_RATE))
+    rel = max(1, int(release_sec * SAMPLE_RATE))
+    a0 = max(0, start_idx - att)
+    r1 = min(n, end_idx + rel)
+
+    # Smooth lead-in ramp down before narrator enters
+    if start_idx > a0:
+        t = np.linspace(0.0, math.pi, start_idx - a0, dtype=np.float32)
+        ramp = duck_gain + (1.0 - duck_gain) * 0.5 * (1.0 + np.cos(t))
+        duck_env[a0:start_idx] = np.minimum(duck_env[a0:start_idx], ramp)
+
+    # Sustain low BGM under speech
+    s0 = max(0, start_idx)
+    s1 = min(n, end_idx)
+    if s1 > s0:
+        duck_env[s0:s1] = np.minimum(duck_env[s0:s1], duck_gain)
+
+    # Smooth release ramp back up after narrator finishes
+    if r1 > s1:
+        t = np.linspace(0.0, math.pi, r1 - s1, dtype=np.float32)
+        ramp = duck_gain + (1.0 - duck_gain) * 0.5 * (1.0 - np.cos(t))
+        duck_env[s1:r1] = np.minimum(duck_env[s1:r1], ramp)
+
+
 def mix_master_audio(
     duration_sec: float,
     output_wav_path: Path,
@@ -207,30 +281,32 @@ def mix_master_audio(
     bgm_volume: float = 0.15,
 ) -> Path:
     """
-    Synthesizes the complete master audio track (`duration_sec` seconds, 44.1kHz):
-    - Loops the selected CC0 background music at `bgm_volume` (default 15% = 0.15).
-    - Places all `voice_cues` (from Piper TTS) at their exact timestamps, gently ducking BGM.
-    - Places all `sfx_events` (boing, tick, countdown_beep, reveal_fanfare) at their exact timestamps.
+    Synthesizes the complete master audio track (`duration_sec` seconds, 44.1kHz stereo):
+    - Loops the selected CC0 background music at `bgm_volume` (default 15% = 0.15) with smooth
+      raised-cosine ducking under narrator speech (zero step clicks).
+    - Places all `sfx_events` (boing, tick, countdown_beep, reveal_fanfare) at exact timestamps.
+    - Places all broadcast-mastered `voice_cues` centered cleanly in the stereo field, with
+      anti-aliased FFmpeg resampling if needed and soft master-bus limiting.
     """
     ensure_audio_assets()
     total_samples = max(int(SAMPLE_RATE * duration_sec), SAMPLE_RATE)
 
-    # Load and tile background music at 15% volume
+    # 1. Load and tile background music at `bgm_volume`
     bgm_path = resolve_safe_path(MUSIC_DIR, bgm_track_name)
     if not bgm_path.exists():
         bgm_path = MUSIC_DIR / "arena_pulse_cc0.wav"
     bgm_samples, _ = _read_wav_as_float(bgm_path)
     repeats = (total_samples // len(bgm_samples)) + 2
-    master = np.tile(bgm_samples, repeats)[:total_samples] * float(bgm_volume)
+    bgm_bus = (np.tile(bgm_samples, repeats)[:total_samples] * float(bgm_volume)).astype(np.float32)
 
-    # Preload SFX bank
+    # 2. Mix timestamped SFX events onto dedicated SFX bus
+    sfx_bus = np.zeros(total_samples, dtype=np.float32)
     sfx_bank = {}
     for kind in ("boing", "tick", "countdown_beep", "reveal_fanfare"):
         p = SFX_DIR / f"{kind}.wav"
         if p.exists():
             sfx_bank[kind], _ = _read_wav_as_float(p)
 
-    # Mix timestamped SFX events
     for ev in sfx_events or []:
         if ev.kind not in sfx_bank:
             continue
@@ -245,37 +321,64 @@ def mix_master_audio(
             clip = np.interp(x_new, x_old, clip).astype(np.float32)
         end_idx = min(total_samples, start_idx + len(clip))
         seg_len = end_idx - start_idx
-        master[start_idx:end_idx] += clip[:seg_len] * float(ev.gain)
+        sfx_bus[start_idx:end_idx] += clip[:seg_len] * float(ev.gain)
 
-    # Mix voiceover cues
+    # 3. Mix voiceover cues onto dedicated Voice bus + build smooth BGM ducking envelope
+    voice_bus = np.zeros(total_samples, dtype=np.float32)
+    duck_env = np.ones(total_samples, dtype=np.float32)
+    edge_fade = int(0.006 * SAMPLE_RATE)
+
     for cue in voice_cues or []:
         if not cue.wav_path or not cue.wav_path.exists():
             continue
         try:
             vo_samples, vo_sr = _read_wav_as_float(cue.wav_path)
             if vo_sr != SAMPLE_RATE and len(vo_samples) > 16:
-                new_len = int(len(vo_samples) * (SAMPLE_RATE / float(vo_sr)))
-                vo_samples = np.interp(
-                    np.linspace(0, 1, new_len),
-                    np.linspace(0, 1, len(vo_samples)),
-                    vo_samples,
-                ).astype(np.float32)
+                resampled = _resample_wav_ffmpeg(cue.wav_path, SAMPLE_RATE)
+                if resampled is not None:
+                    vo_samples = resampled
+                else:
+                    new_len = int(len(vo_samples) * (SAMPLE_RATE / float(vo_sr)))
+                    vo_samples = np.interp(
+                        np.linspace(0, 1, new_len),
+                        np.linspace(0, 1, len(vo_samples)),
+                        vo_samples,
+                    ).astype(np.float32)
+            # Gentle 6 ms micro-fades prevent clip boundary clicks
+            if len(vo_samples) > edge_fade * 3:
+                vo_samples = vo_samples.copy()
+                ramp = np.linspace(0.0, 1.0, edge_fade, dtype=np.float32)
+                vo_samples[:edge_fade] *= ramp
+                vo_samples[-edge_fade:] *= ramp[::-1]
+
             start_idx = max(0, int(cue.timestamp_sec * SAMPLE_RATE))
             if start_idx >= total_samples:
                 continue
             end_idx = min(total_samples, start_idx + len(vo_samples))
             seg_len = end_idx - start_idx
-            # Slight BGM ducking during speech for crisp voice clarity
-            master[start_idx:end_idx] *= 0.65
-            master[start_idx:end_idx] += vo_samples[:seg_len] * 0.95
+            _apply_smooth_duck(duck_env, start_idx, end_idx, duck_gain=0.45)
+            voice_bus[start_idx:end_idx] += vo_samples[:seg_len] * 1.04
         except Exception as e:
             logger.warning("Skipping voice cue %s: %s", cue.wav_path, e)
+
+    # 4. Combine buses: subtle stereo ambience on ducked BGM, crisp centered voice & SFX
+    bgm_ducked = bgm_bus * duck_env
+    sfx_ducked = sfx_bus * (0.72 + 0.28 * duck_env)
+    bgm_right = np.roll(bgm_ducked, 176) * 0.96  # ~4 ms micro stereo width on BGM only
+
+    left = bgm_ducked + sfx_ducked + voice_bus
+    right = bgm_right + sfx_ducked + voice_bus
+
+    # Broadcast soft limiter (guaranteed inside (-0.98, +0.98) — zero harsh digital clipping)
+    left = 0.98 * np.tanh(left * 1.05)
+    right = 0.98 * np.tanh(right * 1.05)
 
     # Smooth fade-out on final 0.35s
     fade_len = min(int(0.35 * SAMPLE_RATE), total_samples // 4)
     if fade_len > 0:
-        master[-fade_len:] *= np.linspace(1.0, 0.0, fade_len)
+        fade = np.linspace(1.0, 0.0, fade_len, dtype=np.float32)
+        left[-fade_len:] *= fade
+        right[-fade_len:] *= fade
 
-    # Stereo widen slightly for rich playback on Shorts/Reels
-    stereo = np.column_stack([master, master])
+    stereo = np.column_stack([left, right])
     return _write_wav_mono_or_stereo(output_wav_path, stereo, SAMPLE_RATE)

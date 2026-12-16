@@ -19,6 +19,7 @@ from PIL import Image, ImageDraw
 
 from .audio import SfxEvent
 from .branding import TEXT_WHITE, VIDEO_FPS
+from .obstacle_fx import draw_rails_3d, paste_beacon, paste_bumper, paste_hub
 
 Color = Tuple[int, int, int]
 Vec = Tuple[float, float]
@@ -55,6 +56,8 @@ class ArenaKit:
         self.space = space
         self.specs: List[ShapeSpec] = []
         self.kinematic: Dict[str, KinematicEntry] = {}
+        self.beacons: List[Tuple[str, Vec, Color, int]] = []
+        self._hub_cache: Optional[List[Tuple[str, Color, int]]] = None
 
     # ------------------------------------------------------------------ bodies
     def add_kinematic(
@@ -138,16 +141,21 @@ class ArenaKit:
         arc_deg = per_gap_span - gap_deg
         segs_per_arc = max(4, num_segments // gaps)
         step = arc_deg / float(segs_per_arc)
+        w = draw_width if draw_width is not None else int(thickness * 1.35)
         for g in range(gaps):
             start = phase_offset_deg + g * per_gap_span + gap_deg / 2.0
+            arc_pts: List[Tuple[Vec, Vec]] = []
             for i in range(segs_per_arc):
                 a1 = math.radians(start + i * step)
                 a2 = math.radians(start + (i + 1) * step)
                 p1 = (math.cos(a1) * radius, math.sin(a1) * radius)
                 p2 = (math.cos(a2) * radius, math.sin(a2) * radius)
-                self.seg(p1, p2, thickness, color, body_key, elasticity=elasticity,
-                         draw_width=draw_width if draw_width is not None else int(thickness * 1.35))
+                self.seg(p1, p2, thickness, color, body_key, elasticity=elasticity, draw_width=w)
                 local.append((p1, p2))
+                arc_pts.append((p1, p2))
+            if arc_pts:
+                self.beacons.append((body_key, arc_pts[0][0], color, w))
+                self.beacons.append((body_key, arc_pts[-1][1], color, w))
         return local
 
     def polygon_outline(
@@ -175,8 +183,11 @@ class ArenaKit:
                 m1 = (a[0] + (b[0] - a[0]) * frac, a[1] + (b[1] - a[1]) * frac)
                 m2 = (b[0] + (a[0] - b[0]) * frac, b[1] + (a[1] - b[1]) * frac)
                 if frac > 0.01:
+                    w = max(4, int(thickness * 1.5))
                     self.seg(a, m1, thickness, color, body_key)
                     self.seg(m2, b, thickness, color, body_key)
+                    self.beacons.append((body_key, m1, color, w))
+                    self.beacons.append((body_key, m2, color, w))
             else:
                 self.seg(a, b, thickness, color, body_key)
 
@@ -287,6 +298,79 @@ class ArenaKit:
                     fill=core_col,
                 )
 
+    @staticmethod
+    def _dist_origin_to_seg(a: Vec, b: Vec) -> float:
+        abx, aby = b[0] - a[0], b[1] - a[1]
+        ab2 = abx * abx + aby * aby
+        if ab2 <= 1e-6:
+            return math.hypot(a[0], a[1])
+        t = max(0.0, min(1.0, -(a[0] * abx + a[1] * aby) / ab2))
+        return math.hypot(a[0] + abx * t, a[1] + aby * t)
+
+    def _get_pivot_hubs(self) -> List[Tuple[str, Color, int]]:
+        """Auto-detects kinematic spinners, windmills, crossbars & pendulums pivoted at local (0, 0)."""
+        if self._hub_cache is not None:
+            return self._hub_cache
+        by_key: Dict[str, List[ShapeSpec]] = {}
+        for spec in self.specs:
+            if spec.body_key != STATIC_KEY and spec.kind == "seg" and spec.body_key != "gate":
+                by_key.setdefault(spec.body_key, []).append(spec)
+        hubs: List[Tuple[str, Color, int]] = []
+        for bkey, specs in by_key.items():
+            if any(self._dist_origin_to_seg(s.data[0], s.data[1]) <= 24.0 for s in specs):
+                max_w = max(s.width for s in specs)
+                hubs.append((bkey, specs[0].color, max_w))
+        self._hub_cache = hubs
+        return hubs
+
+    def _render_items_hd(
+        self,
+        target: Image.Image,
+        items: List[Tuple[ShapeSpec, Pose]],
+        poses_by_key: Dict[str, Pose],
+        color_map: Optional[Dict[Color, Color]],
+        neon_glow: bool,
+        include_beacons: bool,
+        include_hubs: bool,
+    ) -> None:
+        cmap = color_map or {}
+        segs: List[Tuple[Vec, Vec, int, Color]] = []
+        circles: List[Tuple[Vec, float, Color, Optional[Color]]] = []
+
+        for spec, pose in items:
+            col = cmap.get(spec.color, spec.color)
+            if spec.kind == "seg":
+                segs.append((self._xf(spec.data[0], pose), self._xf(spec.data[1], pose), spec.width, col))
+            elif spec.kind == "circle":
+                outline = None if spec.outline is None else cmap.get(spec.outline, spec.outline)
+                circles.append((self._xf(spec.data[0], pose), float(spec.data[1]), col, outline))
+
+        # 1. 3D sculpted neon-chrome rails (shadow -> alpha bloom -> bevel -> body -> chrome ridge)
+        draw_rails_3d(target, segs, neon_glow=neon_glow)
+
+        # 2. 3D glossy pinball bumpers & metallic Plinko pegs
+        for (cx, cy), rad, col, outline in circles:
+            paste_bumper(target, cx, cy, rad, col, outline=outline, neon_glow=neon_glow)
+
+        # 3. Glowing escape-gap beacons framing ring/polygon openings
+        if include_beacons:
+            for bkey, local_pt, raw_col, rw in self.beacons:
+                pose = poses_by_key.get(bkey)
+                if pose is None:
+                    continue
+                bx, by = self._xf(local_pt, pose)
+                col = cmap.get(raw_col, raw_col)
+                paste_beacon(target, bx, by, max(7.0, rw * 0.62), col, neon_glow=neon_glow)
+
+        # 4. Machined titanium mechanical pivot hubs at spinner / windmill / pendulum centers
+        if include_hubs:
+            for hkey, raw_col, rw in self._get_pivot_hubs():
+                pose = poses_by_key.get(hkey)
+                if pose is None:
+                    continue
+                col = cmap.get(raw_col, raw_col)
+                paste_hub(target, pose[0], pose[1], max(11.0, rw * 0.92), col, neon_glow=neon_glow)
+
     def render_static(
         self,
         image: Image.Image,
@@ -294,13 +378,16 @@ class ArenaKit:
         glow_bg: Color = (15, 15, 25),
         color_map: Optional[Dict[Color, Color]] = None,
     ) -> None:
-        draw = ImageDraw.Draw(image)
         static_items = [(spec, (0.0, 0.0, 0.0)) for spec in self.specs if spec.body_key == STATIC_KEY]
-        if neon_glow:
-            self._draw_specs_neon(draw, static_items, glow_bg=glow_bg, color_map=color_map)
-        else:
-            for spec, pose in static_items:
-                self._draw_spec(draw, spec, pose)
+        self._render_items_hd(
+            image,
+            static_items,
+            {STATIC_KEY: (0.0, 0.0, 0.0)},
+            color_map=color_map,
+            neon_glow=neon_glow,
+            include_beacons=True,
+            include_hubs=False,
+        )
 
     def render_dynamic(
         self,
@@ -310,12 +397,27 @@ class ArenaKit:
         neon_glow: bool = False,
         glow_bg: Color = (15, 15, 25),
         color_map: Optional[Dict[Color, Color]] = None,
+        target: Optional[Image.Image] = None,
     ) -> None:
+        shifted: Dict[str, Pose] = {
+            k: (p[0] + offset[0], p[1] + offset[1], p[2]) for k, p in poses.items()
+        }
         dyn_items = [
-            (spec, (poses[spec.body_key][0] + offset[0], poses[spec.body_key][1] + offset[1], poses[spec.body_key][2]))
+            (spec, shifted[spec.body_key])
             for spec in self.specs
-            if spec.body_key != STATIC_KEY and spec.body_key in poses
+            if spec.body_key != STATIC_KEY and spec.body_key in shifted
         ]
+        if target is not None:
+            self._render_items_hd(
+                target,
+                dyn_items,
+                shifted,
+                color_map=color_map,
+                neon_glow=neon_glow,
+                include_beacons=True,
+                include_hubs=True,
+            )
+            return
         if neon_glow:
             self._draw_specs_neon(draw, dyn_items, glow_bg=glow_bg, color_map=color_map)
         else:

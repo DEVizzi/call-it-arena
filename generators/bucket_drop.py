@@ -240,7 +240,7 @@ def generate_bucket_drop_video(
                      fill=tuple(int(c * 0.28) for c in col), outline=col, width=3)
         draw_centered_text(wd, str(i + 1), int((edges[i] + edges[i + 1]) / 2), int(DIVIDER_TOP + 40),
                            get_font(78, title=True), fill=col)
-    kit.render_static(world)
+    kit.render_static(world, neon_glow=True)
     wd.rectangle([WALL_L + 10, 60, WALL_R - 10, 66], fill=ACCENT_RED)
 
     max_cam = WORLD_H - VIEW_H + 30
@@ -273,7 +273,7 @@ def generate_bucket_drop_video(
         frame = Image.new("RGB", (VIDEO_WIDTH, VIDEO_HEIGHT), BG_COLOR)
         view = world.crop((0, int(cam), VIDEO_WIDTH, int(cam) + VIEW_H))
         vd = ImageDraw.Draw(view)
-        kit.render_dynamic(vd, poses, offset=(0.0, -cam))
+        kit.render_dynamic(vd, poses, offset=(0.0, -cam), neon_glow=True, target=view)
 
         landed = t_sec >= decisive_video_t + 0.35
         if landed:

@@ -1450,6 +1450,7 @@ def generate_marble_league_video(
                     neon_glow=use_theme,
                     glow_bg=theme.bg_center,
                     color_map=theme.obstacle_remap if use_theme else None,
+                    target=frame,
                 )
 
                 draw_rgba = ImageDraw.Draw(frame, "RGBA")
