@@ -103,9 +103,9 @@ def test_arenakit_auto_beacons_and_pivot_hubs_across_arenas():
     a2 = build_arena("windmill_drop", sp2, random.Random(2), 10, 30.0, 1.0)
     assert len(a2.kit._get_pivot_hubs()) == 7
 
-    # 3. Gear grinder: 1 open gear ring (2 beacons) + 70px central bumper renders cleanly
+    # 3. Gear ring: 1 open gear ring (2 beacons) + 70px central bumper renders cleanly
     sp3 = pymunk.Space()
-    a3 = build_arena("gear_grinder", sp3, random.Random(3), 10, 30.0, 1.0)
+    a3 = build_arena("gear_ring", sp3, random.Random(3), 10, 30.0, 1.0)
     assert len(a3.kit.beacons) == 2
     canvas = Image.new("RGB", (1080, 1920), (15, 15, 25))
     a3.kit.render_static(canvas, neon_glow=True)
