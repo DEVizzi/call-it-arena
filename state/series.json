@@ -109,31 +109,31 @@
   },
   "tower_quake": {
     "season": 1,
-    "game": 3,
+    "game": 4,
     "table": {
       "Needle": {
-        "points": 10,
+        "points": 15,
         "wins": 0
       },
       "Temple": {
-        "points": 13,
+        "points": 16,
         "wins": 0
       },
       "Zigzag": {
-        "points": 22,
+        "points": 24,
         "wins": 2
       },
       "Twin Towers": {
-        "points": 17,
+        "points": 24,
         "wins": 1
       },
       "Spire": {
-        "points": 7,
+        "points": 8,
         "wins": 0
       },
       "Fortress": {
-        "points": 15,
-        "wins": 0
+        "points": 25,
+        "wins": 1
       }
     },
     "history": [
@@ -156,6 +156,13 @@
         "game": 3,
         "seed": "20261216-A",
         "winner": "Zigzag",
+        "multiplier": 1
+      },
+      {
+        "season": 1,
+        "game": 4,
+        "seed": "20261217-A",
+        "winner": "Fortress",
         "multiplier": 1
       }
     ],
