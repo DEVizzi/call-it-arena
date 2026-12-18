@@ -995,11 +995,25 @@
       "instagram_media_id": "18021286736967994",
       "instagram_url": "https://www.instagram.com/reel/DhEtR0uJz25/",
       "dry_run": false
+    },
+    {
+      "timestamp_utc": "2026-12-18T13:44:51.235621+00:00",
+      "slot": "B",
+      "format": "marble_league",
+      "seed": "20261218-B",
+      "winner": "🇨🇦 Canada",
+      "duration_sec": 26.0,
+      "file_size_mb": 11.831,
+      "youtube_title": "Nobody Guessed This Winner! 🏆 Marble Race S2·R12",
+      "youtube_video_id": "TL0rLcLXQDI",
+      "youtube_url": "https://www.youtube.com/shorts/TL0rLcLXQDI",
+      "instagram_media_id": "17880350076585952",
+      "instagram_url": "https://www.instagram.com/reel/DhF46zdyYok/",
+      "dry_run": false
     }
   ],
   "retry_queue": [],
   "recent_title_patterns": [
-    "pattern_escape",
     "pattern_derby_wait",
     "pattern_vs",
     "pattern_can_in",
@@ -1018,7 +1032,8 @@
     "pattern_pick",
     "pattern_quake_can",
     "pattern_lastsec",
-    "pattern_99fail"
+    "pattern_99fail",
+    "pattern_nobody"
   ],
   "used_seeds": [
     "20261114-B",
@@ -1088,7 +1103,8 @@
     "20261216-B",
     "20261217-A",
     "20261217-B",
-    "20261218-A"
+    "20261218-A",
+    "20261218-B"
   ],
   "used_quiz_items": [
     "flag_TR",
@@ -1105,7 +1121,7 @@
   ],
   "youtube_quota": {
     "date": "2026-12-18",
-    "units_used": 1700,
+    "units_used": 3400,
     "daily_limit": 10000
   },
   "playlist_ids": {
