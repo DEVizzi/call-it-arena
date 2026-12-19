@@ -152,7 +152,8 @@ def redact_secrets(text: str) -> str:
         return ""
     out = text
     for env_key in (
-        "GEMINI_API_KEY", "GOOGLE_API_KEY", "IG_ACCESS_TOKEN", "YT_CLIENT_SECRET",
+        "GEMINI_API_KEY", "GOOGLE_API_KEY", "IZAZ246_GEM_API_KEY", "DEVIZZIE_GEM_API_KEY",
+        "IG_ACCESS_TOKEN", "YT_CLIENT_SECRET",
         "YT_REFRESH_TOKEN", "YOUTUBE_CLIENT_SECRET", "YOUTUBE_REFRESH_TOKEN", "NASA_API_KEY",
     ):
         val = (os.getenv(env_key) or "").strip()
@@ -162,7 +163,22 @@ def redact_secrets(text: str) -> str:
 
 
 def get_gemini_api_key() -> str:
-    return (os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or "").strip()
+    return (
+        os.getenv("GEMINI_API_KEY")
+        or os.getenv("GOOGLE_API_KEY")
+        or os.getenv("IZAZ246_GEM_API_KEY")
+        or os.getenv("DEVIZZIE_GEM_API_KEY")
+        or ""
+    ).strip()
+
+
+def get_gemini_api_keys() -> List[str]:
+    keys: List[str] = []
+    for k in ("GEMINI_API_KEY", "GOOGLE_API_KEY", "IZAZ246_GEM_API_KEY", "DEVIZZIE_GEM_API_KEY"):
+        v = (os.getenv(k) or "").strip()
+        if v and v not in keys:
+            keys.append(v)
+    return keys
 
 
 def score_title_candidate(title: str, main_keyword: str) -> float:
@@ -454,29 +470,34 @@ def _try_gemini_seo_enrichment(
         "- 'ig_hook': 1 punchy Instagram Reels hook line + 1 question for comments.\n"
         "- 'first_comment': 1 engaging question to post as the channel's first comment.\n"
     )
-    try:
-        resp = requests.post(
-            GEMINI_API_URL,
-            headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
-            json={
-                "contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": {"temperature": 0.7, "responseMimeType": "application/json"},
-            },
-            timeout=15,
-        )
-        if not resp.ok:
-            return None
-        payload = resp.json()
-        text = (
-            payload.get("candidates", [{}])[0]
-            .get("content", {})
-            .get("parts", [{}])[0]
-            .get("text", "")
-        )
-        return json.loads(text)
-    except Exception as e:
-        logger.debug("Gemini SEO fallback activated: %s", redact_secrets(str(e)))
+    api_keys = get_gemini_api_keys()
+    if not api_keys:
         return None
+    for api_key in api_keys:
+        try:
+            resp = requests.post(
+                GEMINI_API_URL,
+                headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
+                json={
+                    "contents": [{"parts": [{"text": prompt}]}],
+                    "generationConfig": {"temperature": 0.7, "responseMimeType": "application/json"},
+                },
+                timeout=15,
+            )
+            if not resp.ok:
+                continue
+            payload = resp.json()
+            text = (
+                payload.get("candidates", [{}])[0]
+                .get("content", {})
+                .get("parts", [{}])[0]
+                .get("text", "")
+            )
+            return json.loads(text)
+        except Exception as e:
+            logger.debug("Gemini SEO fallback activated: %s", redact_secrets(str(e)))
+            continue
+    return None
 
 
 def generate_seo_package(
