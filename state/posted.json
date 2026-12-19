@@ -1025,11 +1025,25 @@
       "instagram_media_id": "18226566475350471",
       "instagram_url": "https://www.instagram.com/reel/DhHR_IrvIK8/",
       "dry_run": false
+    },
+    {
+      "timestamp_utc": "2026-12-19T13:44:05.599352+00:00",
+      "slot": "B",
+      "format": "marble_league",
+      "seed": "20261219-B",
+      "winner": "🇮🇳 India",
+      "duration_sec": 26.0,
+      "file_size_mb": 9.022,
+      "youtube_title": "Which Country Wins S2·R13? 🇮🇳🇵🇭 Marble Race",
+      "youtube_video_id": "Pxrp4y20DvI",
+      "youtube_url": "https://www.youtube.com/shorts/Pxrp4y20DvI",
+      "instagram_media_id": "17979856044151870",
+      "instagram_url": "https://www.instagram.com/reel/DhIdn9yPiTR/",
+      "dry_run": false
     }
   ],
   "retry_queue": [],
   "recent_title_patterns": [
-    "pattern_vs",
     "pattern_can_in",
     "pattern_lastsec",
     "pattern_quake_which",
@@ -1048,7 +1062,8 @@
     "pattern_lastsec",
     "pattern_99fail",
     "pattern_nobody",
-    "pattern_bucket_only"
+    "pattern_bucket_only",
+    "pattern_pick"
   ],
   "used_seeds": [
     "20261114-B",
@@ -1120,7 +1135,8 @@
     "20261217-B",
     "20261218-A",
     "20261218-B",
-    "20261219-A"
+    "20261219-A",
+    "20261219-B"
   ],
   "used_quiz_items": [
     "flag_TR",
@@ -1137,7 +1153,7 @@
   ],
   "youtube_quota": {
     "date": "2026-12-19",
-    "units_used": 1700,
+    "units_used": 3400,
     "daily_limit": 10000
   },
   "playlist_ids": {
