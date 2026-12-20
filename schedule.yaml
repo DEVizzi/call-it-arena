@@ -19,7 +19,7 @@ slots:
       afternoon + US/Brazil morning'
 max_format_share: 0.7
 format_weights:
-  marble_league: 0.506
+  marble_league: 0.505
   flag_quiz: 0.081
   data_guess: 0.065
   space_guess: 0.065
