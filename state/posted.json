@@ -1040,11 +1040,25 @@
       "instagram_media_id": "17979856044151870",
       "instagram_url": "https://www.instagram.com/reel/DhIdn9yPiTR/",
       "dry_run": false
+    },
+    {
+      "timestamp_utc": "2026-12-20T02:44:00.901441+00:00",
+      "slot": "A",
+      "format": "data_guess",
+      "seed": "20261220-A",
+      "winner": "🇺🇸 USA (8133 Metric Tonnes)",
+      "duration_sec": 22.0,
+      "file_size_mb": 1.115,
+      "youtube_title": "Can India 🇮🇳 Reach #1 in Gold Reserves? Data Race",
+      "youtube_video_id": "xXf-pbqw8zY",
+      "youtube_url": "https://www.youtube.com/shorts/xXf-pbqw8zY",
+      "instagram_media_id": "17972049495232502",
+      "instagram_url": "https://www.instagram.com/reel/DhJ24vRpd6v/",
+      "dry_run": false
     }
   ],
   "retry_queue": [],
   "recent_title_patterns": [
-    "pattern_can_in",
     "pattern_lastsec",
     "pattern_quake_which",
     "pattern_nobody",
@@ -1063,7 +1077,8 @@
     "pattern_99fail",
     "pattern_nobody",
     "pattern_bucket_only",
-    "pattern_pick"
+    "pattern_pick",
+    "pattern_can_in"
   ],
   "used_seeds": [
     "20261114-B",
@@ -1136,7 +1151,8 @@
     "20261218-A",
     "20261218-B",
     "20261219-A",
-    "20261219-B"
+    "20261219-B",
+    "20261220-A"
   ],
   "used_quiz_items": [
     "flag_TR",
@@ -1152,8 +1168,8 @@
     "flag_KR"
   ],
   "youtube_quota": {
-    "date": "2026-12-19",
-    "units_used": 3400,
+    "date": "2026-12-20",
+    "units_used": 1700,
     "daily_limit": 10000
   },
   "playlist_ids": {
