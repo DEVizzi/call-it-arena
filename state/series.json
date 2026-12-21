@@ -59,26 +59,26 @@
   },
   "downhill_derby": {
     "season": 1,
-    "game": 4,
+    "game": 5,
     "table": {
       "Monster Truck": {
-        "points": 19,
+        "points": 23,
         "wins": 0
       },
       "Racer": {
-        "points": 21,
+        "points": 27,
         "wins": 1
       },
       "Tank": {
-        "points": 17,
+        "points": 18,
         "wins": 1
       },
       "Buggy": {
-        "points": 28,
-        "wins": 2
+        "points": 38,
+        "wins": 3
       },
       "Mini": {
-        "points": 7,
+        "points": 9,
         "wins": 0
       }
     },
@@ -109,6 +109,13 @@
         "game": 4,
         "seed": "20261209-A",
         "winner": "Tank",
+        "multiplier": 1
+      },
+      {
+        "season": 1,
+        "game": 5,
+        "seed": "20261221-A",
+        "winner": "Buggy",
         "multiplier": 1
       }
     ],

@@ -1070,11 +1070,25 @@
       "instagram_media_id": "17923776660521712",
       "instagram_url": "https://www.instagram.com/reel/DhLCgW6AYxv/",
       "dry_run": false
+    },
+    {
+      "timestamp_utc": "2026-12-21T02:44:04.011322+00:00",
+      "slot": "A",
+      "format": "downhill_derby",
+      "seed": "20261221-A",
+      "winner": "Car D (Buggy)",
+      "duration_sec": 24.0,
+      "file_size_mb": 3.859,
+      "youtube_title": "Wait For The Photo Finish! 😱 Gravity Car Race",
+      "youtube_video_id": "q60VdDKbrjk",
+      "youtube_url": "https://www.youtube.com/shorts/q60VdDKbrjk",
+      "instagram_media_id": "17972763609210246",
+      "instagram_url": "https://www.instagram.com/reel/DhMbrkghWwx/",
+      "dry_run": false
     }
   ],
   "retry_queue": [],
   "recent_title_patterns": [
-    "pattern_quake_which",
     "pattern_nobody",
     "pattern_geo",
     "pattern_escape",
@@ -1093,7 +1107,8 @@
     "pattern_bucket_only",
     "pattern_pick",
     "pattern_can_in",
-    "pattern_lastsec"
+    "pattern_lastsec",
+    "pattern_derby_wait"
   ],
   "used_seeds": [
     "20261114-B",
@@ -1168,7 +1183,8 @@
     "20261219-A",
     "20261219-B",
     "20261220-A",
-    "20261220-B"
+    "20261220-B",
+    "20261221-A"
   ],
   "used_quiz_items": [
     "flag_TR",
@@ -1184,8 +1200,8 @@
     "flag_KR"
   ],
   "youtube_quota": {
-    "date": "2026-12-20",
-    "units_used": 3400,
+    "date": "2026-12-21",
+    "units_used": 1700,
     "daily_limit": 10000
   },
   "playlist_ids": {
