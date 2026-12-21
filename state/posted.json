@@ -1085,11 +1085,25 @@
       "instagram_media_id": "17972763609210246",
       "instagram_url": "https://www.instagram.com/reel/DhMbrkghWwx/",
       "dry_run": false
+    },
+    {
+      "timestamp_utc": "2026-12-21T13:44:49.261109+00:00",
+      "slot": "B",
+      "format": "marble_league",
+      "seed": "20261221-B",
+      "winner": "🇲🇽 Mexico",
+      "duration_sec": 26.0,
+      "file_size_mb": 13.81,
+      "youtube_title": "Can India Escape First? 🇮🇳 Marble Race S2·R15",
+      "youtube_video_id": "9pnBZkb3geo",
+      "youtube_url": "https://www.youtube.com/shorts/9pnBZkb3geo",
+      "instagram_media_id": "18039385574887348",
+      "instagram_url": "https://www.instagram.com/reel/DhNnRVjsfJi/",
+      "dry_run": false
     }
   ],
   "retry_queue": [],
   "recent_title_patterns": [
-    "pattern_nobody",
     "pattern_geo",
     "pattern_escape",
     "pattern_year_wait",
@@ -1108,7 +1122,8 @@
     "pattern_pick",
     "pattern_can_in",
     "pattern_lastsec",
-    "pattern_derby_wait"
+    "pattern_derby_wait",
+    "pattern_escape"
   ],
   "used_seeds": [
     "20261114-B",
@@ -1184,7 +1199,8 @@
     "20261219-B",
     "20261220-A",
     "20261220-B",
-    "20261221-A"
+    "20261221-A",
+    "20261221-B"
   ],
   "used_quiz_items": [
     "flag_TR",
@@ -1201,7 +1217,7 @@
   ],
   "youtube_quota": {
     "date": "2026-12-21",
-    "units_used": 1700,
+    "units_used": 3400,
     "daily_limit": 10000
   },
   "playlist_ids": {
