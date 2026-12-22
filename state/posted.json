@@ -1115,11 +1115,25 @@
       "instagram_media_id": "18403604761206154",
       "instagram_url": "https://www.instagram.com/reel/DhPAdnWBzHo/",
       "dry_run": false
+    },
+    {
+      "timestamp_utc": "2026-12-22T13:44:34.482697+00:00",
+      "slot": "B",
+      "format": "marble_league",
+      "seed": "20261222-B",
+      "winner": "🇮🇩 Indonesia",
+      "duration_sec": 26.0,
+      "file_size_mb": 9.474,
+      "youtube_title": "Which Country Wins S2·R16? 🇮🇳🇺🇸 Marble Race",
+      "youtube_video_id": "nJ51D4cEV9Q",
+      "youtube_url": "https://www.youtube.com/shorts/nJ51D4cEV9Q",
+      "instagram_media_id": "17968443456258851",
+      "instagram_url": "https://www.instagram.com/reel/DhQMEfGBWLj/",
+      "dry_run": false
     }
   ],
   "retry_queue": [],
   "recent_title_patterns": [
-    "pattern_escape",
     "pattern_year_wait",
     "pattern_pick",
     "pattern_lock",
@@ -1138,7 +1152,8 @@
     "pattern_lastsec",
     "pattern_derby_wait",
     "pattern_escape",
-    "pattern_lead"
+    "pattern_lead",
+    "pattern_pick"
   ],
   "used_seeds": [
     "20261114-B",
@@ -1216,7 +1231,8 @@
     "20261220-B",
     "20261221-A",
     "20261221-B",
-    "20261222-A"
+    "20261222-A",
+    "20261222-B"
   ],
   "used_quiz_items": [
     "flag_TR",
@@ -1233,7 +1249,7 @@
   ],
   "youtube_quota": {
     "date": "2026-12-22",
-    "units_used": 1700,
+    "units_used": 3400,
     "daily_limit": 10000
   },
   "playlist_ids": {
