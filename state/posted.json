@@ -1100,11 +1100,25 @@
       "instagram_media_id": "18039385574887348",
       "instagram_url": "https://www.instagram.com/reel/DhNnRVjsfJi/",
       "dry_run": false
+    },
+    {
+      "timestamp_utc": "2026-12-22T02:43:55.646475+00:00",
+      "slot": "A",
+      "format": "data_guess",
+      "seed": "20261222-A",
+      "winner": "🇺🇸 USA (8133 Metric Tonnes)",
+      "duration_sec": 22.0,
+      "file_size_mb": 1.118,
+      "youtube_title": "Which Country Leads in Gold Reserves? 📊 Data Race",
+      "youtube_video_id": "DrREskuo3fU",
+      "youtube_url": "https://www.youtube.com/shorts/DrREskuo3fU",
+      "instagram_media_id": "18403604761206154",
+      "instagram_url": "https://www.instagram.com/reel/DhPAdnWBzHo/",
+      "dry_run": false
     }
   ],
   "retry_queue": [],
   "recent_title_patterns": [
-    "pattern_geo",
     "pattern_escape",
     "pattern_year_wait",
     "pattern_pick",
@@ -1123,7 +1137,8 @@
     "pattern_can_in",
     "pattern_lastsec",
     "pattern_derby_wait",
-    "pattern_escape"
+    "pattern_escape",
+    "pattern_lead"
   ],
   "used_seeds": [
     "20261114-B",
@@ -1200,7 +1215,8 @@
     "20261220-A",
     "20261220-B",
     "20261221-A",
-    "20261221-B"
+    "20261221-B",
+    "20261222-A"
   ],
   "used_quiz_items": [
     "flag_TR",
@@ -1216,8 +1232,8 @@
     "flag_KR"
   ],
   "youtube_quota": {
-    "date": "2026-12-21",
-    "units_used": 3400,
+    "date": "2026-12-22",
+    "units_used": 1700,
     "daily_limit": 10000
   },
   "playlist_ids": {
