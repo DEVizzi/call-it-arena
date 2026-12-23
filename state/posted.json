@@ -1130,11 +1130,25 @@
       "instagram_media_id": "17968443456258851",
       "instagram_url": "https://www.instagram.com/reel/DhQMEfGBWLj/",
       "dry_run": false
+    },
+    {
+      "timestamp_utc": "2026-12-23T02:44:14.376489+00:00",
+      "slot": "A",
+      "format": "data_guess",
+      "seed": "20261223-A",
+      "winner": "🇫🇮 Finland (12 kg / person / yr)",
+      "duration_sec": 22.0,
+      "file_size_mb": 0.914,
+      "youtube_title": "Can India 🇮🇳 Reach #1 in Coffee Drinking? Data Race",
+      "youtube_video_id": "XjpFHPfGwAc",
+      "youtube_url": "https://www.youtube.com/shorts/XjpFHPfGwAc",
+      "instagram_media_id": "18132628846856444",
+      "instagram_url": "https://www.instagram.com/reel/DhRlSJewmui/",
+      "dry_run": false
     }
   ],
   "retry_queue": [],
   "recent_title_patterns": [
-    "pattern_year_wait",
     "pattern_pick",
     "pattern_lock",
     "pattern_vs",
@@ -1153,7 +1167,8 @@
     "pattern_derby_wait",
     "pattern_escape",
     "pattern_lead",
-    "pattern_pick"
+    "pattern_pick",
+    "pattern_can_in"
   ],
   "used_seeds": [
     "20261114-B",
@@ -1232,7 +1247,8 @@
     "20261221-A",
     "20261221-B",
     "20261222-A",
-    "20261222-B"
+    "20261222-B",
+    "20261223-A"
   ],
   "used_quiz_items": [
     "flag_TR",
@@ -1248,8 +1264,8 @@
     "flag_KR"
   ],
   "youtube_quota": {
-    "date": "2026-12-22",
-    "units_used": 3400,
+    "date": "2026-12-23",
+    "units_used": 1700,
     "daily_limit": 10000
   },
   "playlist_ids": {
