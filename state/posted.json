@@ -1160,11 +1160,25 @@
       "instagram_media_id": "18185043799432829",
       "instagram_url": "https://www.instagram.com/reel/DhSw4oagcxo/",
       "dry_run": false
+    },
+    {
+      "timestamp_utc": "2026-12-24T02:44:09.080922+00:00",
+      "slot": "A",
+      "format": "data_guess",
+      "seed": "20261224-A",
+      "winner": "🇺🇸 USA (178 Gigawatts (GW))",
+      "duration_sec": 22.0,
+      "file_size_mb": 1.194,
+      "youtube_title": "Nobody Expects #1 in Solar Energy! 🌍 Data Race",
+      "youtube_video_id": "Q9Rt6AaEvmI",
+      "youtube_url": "https://www.youtube.com/shorts/Q9Rt6AaEvmI",
+      "instagram_media_id": "18124610374957641",
+      "instagram_url": "https://www.instagram.com/reel/DhUKFLSRQqH/",
+      "dry_run": false
     }
   ],
   "retry_queue": [],
   "recent_title_patterns": [
-    "pattern_lock",
     "pattern_vs",
     "pattern_shock",
     "pattern_escape",
@@ -1183,7 +1197,8 @@
     "pattern_lead",
     "pattern_pick",
     "pattern_can_in",
-    "pattern_vs"
+    "pattern_vs",
+    "pattern_shock"
   ],
   "used_seeds": [
     "20261114-B",
@@ -1264,7 +1279,8 @@
     "20261222-A",
     "20261222-B",
     "20261223-A",
-    "20261223-B"
+    "20261223-B",
+    "20261224-A"
   ],
   "used_quiz_items": [
     "flag_TR",
@@ -1280,8 +1296,8 @@
     "flag_KR"
   ],
   "youtube_quota": {
-    "date": "2026-12-23",
-    "units_used": 3400,
+    "date": "2026-12-24",
+    "units_used": 1700,
     "daily_limit": 10000
   },
   "playlist_ids": {
