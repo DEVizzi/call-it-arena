@@ -1,15 +1,15 @@
 {
   "bucket_drop": {
     "season": 1,
-    "game": 3,
+    "game": 4,
     "table": {
       "Bucket 1": {
         "points": 0,
         "wins": 0
       },
       "Bucket 2": {
-        "points": 2,
-        "wins": 2
+        "points": 3,
+        "wins": 3
       },
       "Bucket 3": {
         "points": 0,
@@ -51,6 +51,13 @@
         "season": 1,
         "game": 3,
         "seed": "20261219-A",
+        "winner": "Bucket 2",
+        "multiplier": 1
+      },
+      {
+        "season": 1,
+        "game": 4,
+        "seed": "20261225-A",
         "winner": "Bucket 2",
         "multiplier": 1
       }
