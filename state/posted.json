@@ -1378,7 +1378,7 @@
   ],
   "youtube_quota": {
     "date": "2026-12-26",
-    "units_used": 3400,
+    "units_used": 5100,
     "daily_limit": 10000
   },
   "playlist_ids": {
@@ -1678,6 +1678,17 @@
       "end_race": 10,
       "posted_utc": "2026-12-16T23:43:22.219110+00:00",
       "duration_sec": 279.07
+    },
+    "s2_part2": {
+      "video_id": "KtCeRHMkv0M",
+      "url": "https://www.youtube.com/watch?v=KtCeRHMkv0M",
+      "title": "Marble League Season 2 (Part 2) — Races 11–20: Knockouts Begin! 🔥",
+      "season": 2,
+      "recap_kind": "part2",
+      "start_race": 11,
+      "end_race": 20,
+      "posted_utc": "2026-12-26T21:20:42.226879+00:00",
+      "duration_sec": 308.94
     }
   }
 }
