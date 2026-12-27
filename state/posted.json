@@ -1250,11 +1250,25 @@
       "instagram_media_id": "17908040355376797",
       "instagram_url": "https://www.instagram.com/reel/DhafSDqBOuH/",
       "dry_run": false
+    },
+    {
+      "timestamp_utc": "2026-12-27T02:43:17.441972+00:00",
+      "slot": "A",
+      "format": "guess_the_year",
+      "seed": "20261227-A",
+      "winner": "2009 (Option C)",
+      "duration_sec": 22.0,
+      "file_size_mb": 1.258,
+      "youtube_title": "Only History Buffs Call This Year! 🏛️ History Quiz",
+      "youtube_video_id": "Ct4iHIFTj_g",
+      "youtube_url": "https://www.youtube.com/shorts/Ct4iHIFTj_g",
+      "instagram_media_id": "18045442244848535",
+      "instagram_url": "https://www.instagram.com/reel/Dhb4Xg9MIIu/",
+      "dry_run": false
     }
   ],
   "retry_queue": [],
   "recent_title_patterns": [
-    "pattern_quake_can",
     "pattern_lastsec",
     "pattern_99fail",
     "pattern_nobody",
@@ -1273,7 +1287,8 @@
     "pattern_bucket_pick",
     "pattern_lastsec",
     "pattern_year_wait",
-    "pattern_escape"
+    "pattern_escape",
+    "pattern_year_lock"
   ],
   "used_seeds": [
     "20261114-B",
@@ -1360,7 +1375,8 @@
     "20261225-A",
     "20261225-B",
     "20261226-A",
-    "20261226-B"
+    "20261226-B",
+    "20261227-A"
   ],
   "used_quiz_items": [
     "flag_TR",
@@ -1374,11 +1390,12 @@
     "year_1981",
     "flag_IN",
     "flag_KR",
-    "year_2015"
+    "year_2015",
+    "year_2009"
   ],
   "youtube_quota": {
-    "date": "2026-12-26",
-    "units_used": 5100,
+    "date": "2026-12-27",
+    "units_used": 1700,
     "daily_limit": 10000
   },
   "playlist_ids": {
