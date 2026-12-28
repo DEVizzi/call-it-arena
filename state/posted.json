@@ -1280,11 +1280,25 @@
       "instagram_media_id": "18127151024606617",
       "instagram_url": "https://www.instagram.com/reel/DhdEBOjuAvE/",
       "dry_run": false
+    },
+    {
+      "timestamp_utc": "2026-12-28T02:43:45.409476+00:00",
+      "slot": "A",
+      "format": "guess_the_year",
+      "seed": "20261228-A",
+      "winner": "2014 (Option B)",
+      "duration_sec": 22.0,
+      "file_size_mb": 1.103,
+      "youtube_title": "Which Year Changed History Here? 🌍 History Quiz",
+      "youtube_video_id": "9lIczMyrVR0",
+      "youtube_url": "https://www.youtube.com/shorts/9lIczMyrVR0",
+      "instagram_media_id": "18112737017209600",
+      "instagram_url": "https://www.instagram.com/reel/DhedNzmBfUd/",
+      "dry_run": false
     }
   ],
   "retry_queue": [],
   "recent_title_patterns": [
-    "pattern_99fail",
     "pattern_nobody",
     "pattern_bucket_only",
     "pattern_pick",
@@ -1303,7 +1317,8 @@
     "pattern_year_wait",
     "pattern_escape",
     "pattern_year_lock",
-    "pattern_nobody"
+    "pattern_nobody",
+    "pattern_year_wait"
   ],
   "used_seeds": [
     "20261114-B",
@@ -1392,7 +1407,8 @@
     "20261226-A",
     "20261226-B",
     "20261227-A",
-    "20261227-B"
+    "20261227-B",
+    "20261228-A"
   ],
   "used_quiz_items": [
     "flag_TR",
@@ -1407,11 +1423,12 @@
     "flag_IN",
     "flag_KR",
     "year_2015",
-    "year_2009"
+    "year_2009",
+    "year_2014"
   ],
   "youtube_quota": {
-    "date": "2026-12-27",
-    "units_used": 3400,
+    "date": "2026-12-28",
+    "units_used": 1700,
     "daily_limit": 10000
   },
   "playlist_ids": {
