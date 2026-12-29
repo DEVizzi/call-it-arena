@@ -7,9 +7,10 @@ slots:
   A:
     utc_cron: 42 2 * * *
     ist_time: 08:12 IST
-    mode: rotating_guess
-    description: India morning commute (8:30-10 AM IST) + US prime night (9:42 PM
-      EST / 6:42 PM PST) + Indonesia/Philippines morning
+    mode: ball_race
+    description: Glass Break Physics (ball_race) — India morning commute (8:30-10
+      AM IST) + US prime night (9:42 PM EST / 6:42 PM PST) + Indonesia/Philippines
+      morning
   B:
     utc_cron: 42 13 * * *
     ist_time: 19:12 IST
@@ -19,17 +20,19 @@ slots:
       afternoon + US/Brazil morning'
 max_format_share: 0.7
 format_weights:
-  marble_league: 0.504
-  flag_quiz: 0.081
-  data_guess: 0.065
-  space_guess: 0.065
-  sorting_race: 0.045
-  guess_the_year: 0.065
-  bucket_drop: 0.065
-  tower_quake: 0.065
-  downhill_derby: 0.045
+  marble_league: 0.45
+  ball_race: 0.45
+  flag_quiz: 0.013
+  data_guess: 0.013
+  space_guess: 0.013
+  sorting_race: 0.013
+  guess_the_year: 0.012
+  bucket_drop: 0.012
+  tower_quake: 0.012
+  downhill_derby: 0.012
 playlists:
   marble_league: Marble League Season 1
+  ball_race: Satisfying Glass Break Physics
   flag_quiz: Guess The Flag Quiz
   data_guess: World Data Bar Race
   space_guess: Deep Space Mystery (NASA)

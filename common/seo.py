@@ -37,6 +37,7 @@ CURIOSITY_HOOK_WORDS = {
 
 FORMAT_MAIN_KEYWORDS: Dict[str, str] = {
     "marble_league": "Marble Race",
+    "ball_race": "Glass Break",
     "flag_quiz": "Flag Quiz",
     "data_guess": "Data Race",
     "space_guess": "Space Quiz",
@@ -49,6 +50,7 @@ FORMAT_MAIN_KEYWORDS: Dict[str, str] = {
 
 FORMAT_YT_NICHE_HASHTAGS: Dict[str, Tuple[str, str]] = {
     "marble_league": ("#marblerace", "#countryballs"),
+    "ball_race": ("#satisfying", "#physicssimulation"),
     "flag_quiz": ("#guesstheflag", "#geographyquiz"),
     "data_guess": ("#datavisualization", "#worldstats"),
     "space_guess": ("#spacequiz", "#astronomy"),
@@ -64,6 +66,11 @@ FORMAT_YT_TAGS: Dict[str, List[str]] = {
         "marble race", "country marble race", "marble league", "countryballs",
         "physics simulation", "satisfying", "elimination race", "call it arena",
         "india marble race", "usa vs india", "algodoo style", "pymunk physics",
+    ],
+    "ball_race": [
+        "glass break", "marble crush", "satisfying physics", "oddly satisfying",
+        "physics simulation", "asmr glass", "glass shatter", "marble multiplication",
+        "container break", "hydraulic press marbles", "pymunk physics", "call it arena",
     ],
     "flag_quiz": [
         "guess the flag", "flag quiz", "geography quiz", "world flags",
@@ -111,6 +118,10 @@ FORMAT_IG_HASHTAG_POOLS: Dict[str, List[str]] = {
     "marble_league": [
         "#marblerace", "#countryballs", "#physicssimulation", "#satisfyingvideos",
         "#indiareels", "#marblerun", "#callitarena", "#eliminationgame",
+    ],
+    "ball_race": [
+        "#satisfyingvideos", "#physicssimulation", "#oddlysatisfying", "#glassbreak",
+        "#asmrsounds", "#marbles", "#callitarena", "#satisfyingasmr",
     ],
     "flag_quiz": [
         "#flagquiz", "#guesstheflag", "#geographyquiz", "#triviareels",
@@ -247,6 +258,15 @@ def build_title_candidates(
             ("pattern_lastsec", f"Wait For The Final Bounce! 😱 {focus_emoji} {kw} {s_tag}"),
             ("pattern_nobody", f"Nobody Guessed This Winner! 🏆 {kw} {s_tag}"),
             ("pattern_pick", f"Which Country Wins {s_tag}? {focus_emoji}{rival_emoji} {kw}"),
+        ]
+    elif format_name == "ball_race":
+        shape_label = str(context.get("shape_label", "Glass Jar")).strip() or "Glass Jar"
+        raw = [
+            ("pattern_br_hold", f"Can This {shape_label} Hold? 🤯 {kw} Physics"),
+            ("pattern_br_wait", f"Wait Until The {shape_label} Shatters! 💥 {kw}"),
+            ("pattern_br_will", f"Will Marbles Burst This {shape_label}? 🔮 {kw}"),
+            ("pattern_br_nobody", f"Nobody Expected This {shape_label} {kw}! 😱"),
+            ("pattern_br_watch", f"Watch This {shape_label} Hit 100% Pressure! ⚡ {kw}"),
         ]
     elif format_name == "flag_quiz":
         raw = [
@@ -425,6 +445,40 @@ def build_localizations(
             },
         }
 
+    if format_name == "ball_race":
+        shape_label = str(context.get("shape_label", "Glass Jar")).strip() or "Glass Jar"
+        return {
+            "hi": {
+                "title": f"क्या यह {shape_label} दबाव झेल पाएगा? 💥 ग्लास ब्रेक"[:70],
+                "description": (
+                    f"कांच टूटने से पहले अपनी संख्या कमेंट करें! 👇\n"
+                    f"100% रियल फिजिक्स मार्बल प्रेशर सिमुलेशन।\n"
+                    f"Race seed: {seed}\n#shorts #satisfying #physicssimulation"
+                ),
+            },
+            "pt": {
+                "title": f"Este {shape_label} Aguenta a Pressão? 💥 Física Satisfatória"[:70],
+                "description": (
+                    f"Quantas bolinhas até o vidro estourar? Comente antes do final! 👇\n"
+                    f"Race seed: {seed}\n#shorts #satisfying #physicssimulation"
+                ),
+            },
+            "es": {
+                "title": f"¿Resistirá Este {shape_label} La Presión? 💥 Física ASMR"[:70],
+                "description": (
+                    f"¿Cuántas canicas harán estallar el cristal? ¡Comenta abajo! 👇\n"
+                    f"Race seed: {seed}\n#shorts #satisfying #physicssimulation"
+                ),
+            },
+            "id": {
+                "title": f"Kuatkah {shape_label} Ini Menahan Tekanan? 💥 Fisika ASMR"[:70],
+                "description": (
+                    f"Tebak berapa kelereng sampai kacanya pecah! Tulis di komentar! 👇\n"
+                    f"Race seed: {seed}\n#shorts #satisfying #physicssimulation"
+                ),
+            },
+        }
+
     return {
         "hi": {
             "title": f"रिवील से पहले सही जवाब बताएं! 🎯 Call It Arena {s_tag}"[:70],
@@ -527,13 +581,19 @@ def generate_seo_package(
 
     # YouTube Description: 2-line hook, question, race seed, season standings link, 3 hashtags (#shorts + 2 niche)
     niche_tag_1, niche_tag_2 = FORMAT_YT_NICHE_HASHTAGS.get(format_name, ("#quiz", "#callitarena"))
-    hook_2lines = (
-        str(gemini_data.get("yt_hook_lines", "")).strip()
-        if gemini_data and gemini_data.get("yt_hook_lines")
+    default_yt_hook = (
+        f"Wait until internal pressure hits 100%! 🤯 Every marble splits only when crushed.\n"
+        f"Turn sound ON for crisp physics-synced glass ASMR!"
+        if format_name == "ball_race"
         else (
             f"Call it before the reveal! 👇 Every bounce is 100% physics-driven.\n"
             f"Lock your pick before the 3-2-1 countdown hits zero!"
         )
+    )
+    hook_2lines = (
+        str(gemini_data.get("yt_hook_lines", "")).strip()
+        if gemini_data and gemini_data.get("yt_hook_lines")
+        else default_yt_hook
     )
     comment_question = str(
         context.get(
@@ -561,10 +621,15 @@ def generate_seo_package(
     pool = FORMAT_IG_HASHTAG_POOLS.get(format_name, FORMAT_IG_HASHTAG_POOLS["marble_league"])
     seed_hash = int(hashlib.sha256(seed.encode("utf-8")).hexdigest()[:8], 16)
     rotated_ig_tags = [pool[(seed_hash + i) % len(pool)] for i in range(5)]
+    default_ig_hook = (
+        "Sound ON 🔊 Wait until the glass finally snaps under 100% marble pressure! 💥"
+        if format_name == "ball_race"
+        else "Call it before the reveal. 👇 Can you lock in the winner before the 3-2-1 countdown?"
+    )
     ig_hook = (
         str(gemini_data.get("ig_hook", "")).strip()
         if gemini_data and gemini_data.get("ig_hook")
-        else f"Call it before the reveal. 👇 Can you lock in the winner before the 3-2-1 countdown?"
+        else default_ig_hook
     )
     ig_caption = (
         f"{ig_hook}\n\n"
@@ -580,7 +645,7 @@ def generate_seo_package(
         else comment_question
     )
 
-    reveal_sec = float(context.get("reveal_timestamp_sec", 19.0))
+    reveal_sec = float(context.get("reveal_timestamp_sec", context.get("climax_sec", 19.0)))
     thumb_offset_ms = max(0, int(round((reveal_sec - 0.5) * 1000)))
 
     localizations = build_localizations(format_name, seed, context)

@@ -60,6 +60,8 @@ class FFmpegFramePipe:
         fps: int = VIDEO_FPS,
         crf: int = 19,
         preset: str = "fast",
+        maxrate: Optional[str] = None,
+        pix_fmt: str = "rgb24",
     ) -> None:
         self.output_mp4_path = output_mp4_path
         self.audio_wav_path = audio_wav_path
@@ -68,6 +70,8 @@ class FFmpegFramePipe:
         self.fps = fps
         self.crf = int(crf)
         self.preset = str(preset)
+        self.maxrate = maxrate
+        self.pix_fmt = pix_fmt
         self.proc: Optional[subprocess.Popen] = None
 
     def __enter__(self) -> "FFmpegFramePipe":
@@ -81,7 +85,7 @@ class FFmpegFramePipe:
             "-vcodec",
             "rawvideo",
             "-pix_fmt",
-            "rgb24",
+            self.pix_fmt,
             "-s",
             f"{self.width}x{self.height}",
             "-r",
@@ -96,6 +100,10 @@ class FFmpegFramePipe:
             self.preset,
             "-crf",
             str(self.crf),
+        ]
+        if self.maxrate:
+            cmd.extend(["-maxrate", self.maxrate, "-bufsize", self.maxrate])
+        cmd.extend([
             "-pix_fmt",
             "yuv420p",
             "-c:a",
@@ -106,7 +114,7 @@ class FFmpegFramePipe:
             "-movflags",
             "+faststart",
             str(self.output_mp4_path),
-        ]
+        ])
         self.proc = subprocess.Popen(
             cmd,
             stdin=subprocess.PIPE,

@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       slot:
-        description: "Posting slot ('auto', 'A' = rotating formats, 'B' = Marble League)"
+        description: "Posting slot ('auto', 'A' = Glass Break Ball Race, 'B' = Marble League)"
         required: false
         default: "auto"
         type: choice
@@ -20,6 +20,7 @@ on:
         options:
           - auto
           - marble_league
+          - ball_race
           - flag_quiz
           - data_guess
           - space_guess
@@ -84,7 +85,7 @@ jobs:
 
       - name: Install system & Python dependencies
         run: |
-          which ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          sudo apt-get update && sudo apt-get install -y ffmpeg libgl1 libglib2.0-0 libfontconfig1
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           pip install piper-tts || true

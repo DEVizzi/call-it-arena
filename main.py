@@ -29,6 +29,7 @@ from common.analytics import run_weekly_analytics_and_rebalance
 from common.audio import ensure_audio_assets
 from common.branding import (
     BASE_DIR,
+    BRAND_HANDLE,
     OUTPUT_DIR,
     STATE_DIR,
     ensure_flag_assets,
@@ -39,6 +40,7 @@ from common.seo import generate_seo_package, redact_secrets
 from common.upload_instagram import upload_to_instagram_reels
 from common.upload_youtube import authenticate_youtube, upload_to_youtube_shorts
 from common.validate import ValidationResult, validate_video_package
+from generators.ball_race import generate_ball_race_video
 from generators.bucket_drop import generate_bucket_drop_video
 from generators.data_guess import generate_data_guess_video
 from generators.downhill_derby import generate_downhill_derby_video
@@ -70,7 +72,7 @@ ROTATING_GUESS_FORMATS = [
     "downhill_derby",
 ]
 
-ALL_FORMATS = ["marble_league"] + ROTATING_GUESS_FORMATS
+ALL_FORMATS = ["marble_league", "ball_race"] + ROTATING_GUESS_FORMATS
 
 
 def load_posted_state(path: Path = POSTED_STATE_FILE) -> Dict[str, Any]:
@@ -149,7 +151,11 @@ def resolve_slot_and_format(
     if slot_id == "B":
         return slot_id, "marble_league", is_weekly_recap
 
-    # Slot A: weighted selection across Formats 2–9 from schedule.yaml
+    # Slot A: Glass Break Physics (`ball_race`) by default; supports legacy `rotating_guess` mode if configured
+    slot_a_mode = str(schedule_cfg.get("slots", {}).get("A", {}).get("mode", "ball_race")).strip().lower()
+    if slot_a_mode == "ball_race":
+        return slot_id, "ball_race", False
+
     weights_cfg = schedule_cfg.get("format_weights", {})
     rng = random.Random(int(hashlib.sha256(seed_str.encode("utf-8")).hexdigest()[:10], 16))
     fmt_names = list(ROTATING_GUESS_FORMATS)
@@ -181,6 +187,7 @@ def invoke_generator(
     allow_network: bool = True,
     update_league_state: bool = True,
     arena_variant: Optional[str] = None,
+    watermark: Optional[str] = None,
 ) -> Dict[str, Any]:
     used_items = posted_state.get("used_quiz_items", [])
     if format_name == "marble_league":
@@ -191,6 +198,14 @@ def invoke_generator(
             weekly_recap=weekly_recap,
             update_state=update_league_state,
             variant_override=arena_variant,
+        )
+    if format_name == "ball_race":
+        return generate_ball_race_video(
+            seed=seed,
+            output_dir=output_dir,
+            recent_posts=posted_state.get("posts", []),
+            watermark=watermark or BRAND_HANDLE,
+            wildcard=wildcard,
         )
     if format_name == "flag_quiz":
         return generate_flag_quiz_video(
@@ -269,6 +284,7 @@ def process_retry_queue(posted_state: Dict[str, Any], schedule_cfg: Dict[str, An
                 posted_state=posted_state,
                 allow_network=True,
                 update_league_state=False,
+                watermark=str(schedule_cfg.get("brand", {}).get("handle", BRAND_HANDLE)),
             )
             val = validate_video_package(Path(gen_meta["video_path"]), gen_meta)
             if not val.ok:
@@ -374,6 +390,7 @@ def run_pipeline(
     gen_meta: Optional[Dict[str, Any]] = None
     validation: Optional[ValidationResult] = None
 
+    brand_handle = str(schedule_cfg.get("brand", {}).get("handle", BRAND_HANDLE))
     for attempt_fmt in backup_chain:
         try:
             gen_meta = invoke_generator(
@@ -386,6 +403,7 @@ def run_pipeline(
                 allow_network=True,
                 update_league_state=not dry_run,
                 arena_variant=arena_variant,
+                watermark=brand_handle,
             )
             video_path = Path(gen_meta["video_path"])
             max_dur = 180.0 if gen_meta.get("is_grand_final") else 60.0
@@ -496,6 +514,20 @@ def run_pipeline(
         "instagram_url": ig_url,
         "dry_run": dry_run,
     }
+    if chosen_format == "ball_race":
+        for meta_key in (
+            "sub_engine",
+            "variant",
+            "container_shape",
+            "room_key",
+            "hud_style",
+            "world_theme",
+            "marble_finish",
+            "music_style",
+            "final_balls",
+        ):
+            if gen_meta.get(meta_key) is not None:
+                post_record[meta_key] = gen_meta[meta_key]
     if not dry_run:
         posted_state.setdefault("posts", []).append(post_record)
 
